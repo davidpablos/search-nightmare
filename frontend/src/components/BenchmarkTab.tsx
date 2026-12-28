@@ -14,7 +14,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Award, Briefcase, Cpu, HardDrive, Play, RefreshCw, Sliders, Terminal, Timer, Zap } from 'lucide-react';
+import { Award, Briefcase, Cpu, HardDrive, HelpCircle, Play, RefreshCw, Sliders, Terminal, Timer, Zap } from 'lucide-react';
 import { api } from '../api';
 import type { BenchmarkSuiteResult, EngineStatus } from '../types';
 
@@ -42,6 +42,7 @@ export function BenchmarkTab({ engines }: Props) {
   const [projectedMillions, setProjectedMillions] = useState<number>(50);
   const [metricMode, setMetricMode] = useState<MetricMode>('warmP50Ms');
   const [logScale, setLogScale] = useState(false);
+  const [showMetricGuide, setShowMetricGuide] = useState(true);
   const [benchStatus, setBenchStatus] = useState<{ running: boolean; message: string }>({ running: false, message: 'Idle' });
 
   const loadData = async () => {
@@ -390,26 +391,86 @@ export function BenchmarkTab({ engines }: Props) {
 
             <div className="lg:col-span-7 glass-panel p-5 flex flex-col justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-white mb-1">Executive Traffic-Light Scorecard</h3>
-                <p className="text-xs text-slate-400 mb-4">
-                  Weighted score translating benchmarks into plain business impact: UX speed, cloud cost &amp; analytics
-                </p>
+                <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white mb-0.5">Executive Traffic-Light Scorecard</h3>
+                    <p className="text-xs text-slate-400">
+                      Each column shows a relative <strong className="text-slate-200">0–100 score</strong> (higher = better) with the <strong className="text-slate-200">real measured value</strong> underneath
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowMetricGuide((v) => !v)}
+                    className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-indigo-300 hover:border-indigo-500/50 transition"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    {showMetricGuide ? 'Hide metric guide' : 'What do these mean?'}
+                  </button>
+                </div>
+
+                {showMetricGuide && (
+                  <div className="mb-4 p-3 rounded-xl bg-slate-950/90 border border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-[11px] leading-relaxed">
+                    <div>
+                      <span className="font-semibold text-white">Overall (0–100):</span>{' '}
+                      <span className="text-slate-400">Weighted average of the 5 criteria below. 100 = best in the arena.</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-emerald-300">8-Col Wait (25%):</span>{' '}
+                      <span className="text-slate-400">How long an analyst waits when filtering <em>all 8 text columns at once</em> (Q4 warm p50).</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-purple-300">Analytics (20%):</span>{' '}
+                      <span className="text-slate-400">Cold speed computing business KPIs: COUNT, AVG CPC &amp; total search volume (Q8 cold).</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-sky-300">Disk Savings (22%):</span>{' '}
+                      <span className="text-slate-400">Total disk space used (table + indexes). Smaller = lower cloud storage &amp; backup cost.</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-amber-300">Fast Ready (20%):</span>{' '}
+                      <span className="text-slate-400">Total time from raw CSV arrival until data is loaded, indexed, and ready to query.</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-cyan-300">RAM Eff. (13%):</span>{' '}
+                      <span className="text-slate-400">Peak container memory usage during load, indexing &amp; queries (lower = cheaper server).</span>
+                    </div>
+                  </div>
+                )}
+
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
                     <thead>
                       <tr className="text-slate-400 border-b border-slate-800">
                         <th className="py-2 px-2">Rank / Engine</th>
-                        <th className="py-2 px-2 text-center">Overall</th>
-                        <th className="py-2 px-2 text-center">8-Col Wait</th>
-                        <th className="py-2 px-2 text-center">Analytics</th>
-                        <th className="py-2 px-2 text-center">Disk Savings</th>
-                        <th className="py-2 px-2 text-center">Fast Ready</th>
+                        <th className="py-2 px-1.5 text-center" title="Weighted 0-100 score across all 5 business dimensions">
+                          Overall
+                        </th>
+                        <th className="py-2 px-1.5 text-center" title="25% weight — Q4 Warm p50 latency filtering all 8 text columns simultaneously">
+                          8-Col Wait<div className="text-[10px] font-normal text-slate-500">25%</div>
+                        </th>
+                        <th className="py-2 px-1.5 text-center" title="20% weight — Q8 Cold latency computing COUNT, AVG(cpc), SUM(volume)">
+                          Analytics<div className="text-[10px] font-normal text-slate-500">20%</div>
+                        </th>
+                        <th className="py-2 px-1.5 text-center" title="22% weight — Total disk footprint (data + indexes)">
+                          Disk Savings<div className="text-[10px] font-normal text-slate-500">22%</div>
+                        </th>
+                        <th className="py-2 px-1.5 text-center" title="20% weight — Total bulk load + secondary index build time">
+                          Fast Ready<div className="text-[10px] font-normal text-slate-500">20%</div>
+                        </th>
+                        <th className="py-2 px-1.5 text-center" title="13% weight — Peak measured RAM usage">
+                          RAM Eff.<div className="text-[10px] font-normal text-slate-500">13%</div>
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/70">
                       {scorecard.map((s, idx) => {
                         const q4ms = s.engine.queries.find((q) => q.queryId === 'Q4' && q.supported)?.warmP50Ms;
+                        const q8cold = s.engine.queries.find((q) => q.queryId === 'Q8' && q.supported)?.coldMs;
                         const ux = perceptionBadge(q4ms);
+                        const diskLabel =
+                          s.engine.totalDiskMb >= 1024
+                            ? `${(s.engine.totalDiskMb / 1024).toFixed(2)} GB`
+                            : `${s.engine.totalDiskMb.toFixed(0)} MB`;
+                        const ramLabel = `${(s.engine.peakContainerRamMb / 1024).toFixed(2)} GB`;
                         return (
                           <tr key={s.engine.engineId} className="hover:bg-slate-800/40">
                             <td className="py-2.5 px-2">
@@ -417,27 +478,39 @@ export function BenchmarkTab({ engines }: Props) {
                                 #{idx + 1} {s.engine.engineName}
                               </div>
                               <div className={`text-[11px] ${ux.cls}`}>
-                                UX: {ux.label} ({q4ms !== undefined ? `${q4ms.toFixed(0)} ms` : 'N/A'})
+                                UX: {ux.label}
                               </div>
                             </td>
-                            <td className="py-2.5 px-2 text-center font-mono">
+                            <td className="py-2.5 px-1.5 text-center font-mono">
                               <span className={`px-2.5 py-1 rounded-full border font-bold ${scorePill(s.overall)}`}>
                                 {s.overall}/100
                               </span>
                             </td>
-                            <td className="py-2.5 px-2 text-center font-mono">
+                            <td className="py-2.5 px-1.5 text-center font-mono">
                               <span className={`px-2 py-0.5 rounded border ${scorePill(s.sFilter)}`}>{s.sFilter}</span>
+                              <div className="text-[10px] text-slate-400 mt-1">
+                                {q4ms !== undefined ? `${q4ms.toFixed(0)} ms` : '—'}
+                              </div>
                             </td>
-                            <td className="py-2.5 px-2 text-center font-mono">
+                            <td className="py-2.5 px-1.5 text-center font-mono">
                               <span className={`px-2 py-0.5 rounded border ${scorePill(s.sAnalytics)}`}>
                                 {s.sAnalytics === 0 ? 'N/A' : s.sAnalytics}
                               </span>
+                              <div className="text-[10px] text-slate-400 mt-1">
+                                {q8cold !== undefined ? (q8cold >= 1000 ? `${(q8cold / 1000).toFixed(1)}s` : `${q8cold.toFixed(0)} ms`) : 'No AVG/SUM'}
+                              </div>
                             </td>
-                            <td className="py-2.5 px-2 text-center font-mono">
+                            <td className="py-2.5 px-1.5 text-center font-mono">
                               <span className={`px-2 py-0.5 rounded border ${scorePill(s.sDisk)}`}>{s.sDisk}</span>
+                              <div className="text-[10px] text-slate-400 mt-1">{diskLabel}</div>
                             </td>
-                            <td className="py-2.5 px-2 text-center font-mono">
+                            <td className="py-2.5 px-1.5 text-center font-mono">
                               <span className={`px-2 py-0.5 rounded border ${scorePill(s.sReady)}`}>{s.sReady}</span>
+                              <div className="text-[10px] text-slate-400 mt-1">{(s.engine.totalReadyTimeMs / 1000).toFixed(1)}s</div>
+                            </td>
+                            <td className="py-2.5 px-1.5 text-center font-mono">
+                              <span className={`px-2 py-0.5 rounded border ${scorePill(s.sRam)}`}>{s.sRam}</span>
+                              <div className="text-[10px] text-slate-400 mt-1">{ramLabel}</div>
                             </td>
                           </tr>
                         );
@@ -447,7 +520,7 @@ export function BenchmarkTab({ engines }: Props) {
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
-                Green (≥80): Excellent · Blue (55–79): Good · Amber (35–54): Acceptable · Red (&lt;35 / N/A): Bottleneck or unsupported
+                Scores are log-normalized relative to the fastest (100) and slowest engine in this run · Green (≥80): Excellent · Blue (55–79): Good · Amber (35–54): Acceptable · Red (&lt;35 / N/A): Bottleneck or unsupported
               </div>
             </div>
           </div>
@@ -538,6 +611,29 @@ export function BenchmarkTab({ engines }: Props) {
       {/* ==================== TECHNICAL VIEW ==================== */}
       {viewMode === 'technical' && (
         <div className="space-y-6">
+          <div className="glass-panel p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-[11px] leading-relaxed">
+            <div>
+              <span className="font-semibold text-indigo-300 font-mono">Cold (ms):</span>{' '}
+              <span className="text-slate-400">First query run right after loading — no internal query cache warmed yet.</span>
+            </div>
+            <div>
+              <span className="font-semibold text-emerald-300 font-mono">Warm p50 / p95:</span>{' '}
+              <span className="text-slate-400">Median (50th) and tail (95th percentile) latency across 5 repeated runs.</span>
+            </div>
+            <div>
+              <span className="font-semibold text-amber-300 font-mono">Bulk Load vs Index:</span>{' '}
+              <span className="text-slate-400">Native ingestion time (COPY/CSV/_bulk) separated from secondary index creation.</span>
+            </div>
+            <div>
+              <span className="font-semibold text-sky-300 font-mono">Disk (Data + Idx):</span>{' '}
+              <span className="text-slate-400">Exact on-disk bytes reported by each engine after indexes finish materializing.</span>
+            </div>
+            <div>
+              <span className="font-semibold text-purple-300 font-mono">Peak RAM:</span>{' '}
+              <span className="text-slate-400">Highest container memory sampled via docker stats (or JVM RSS for embedded DuckDB).</span>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="glass-panel p-5">
               <h3 className="text-sm font-semibold text-white mb-1">Ingestion &amp; Index Build Time (seconds — lower is better)</h3>
