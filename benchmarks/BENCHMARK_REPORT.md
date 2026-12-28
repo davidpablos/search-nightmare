@@ -1,8 +1,8 @@
 # Search Nightmare — Multi-Engine Benchmark Report
 
-- **Run ID:** `colosseum-2m`
-- **Timestamp:** `2026-12-28T21:44:57.644231215Z`
-- **Dataset:** `2,000,000` rows (5 analyses, `813.2 MB` raw CSV)
+- **Run ID:** `colosseum-5m`
+- **Timestamp:** `2026-12-28T22:18:26.154656954Z`
+- **Dataset:** `5,000,000` rows (5 analyses, `2034.6 MB` raw CSV)
 - **Warm iterations per query:** `5`
 - **Hardware:** `Linux 7.3.11-arch1-2`, 16 host CPUs, 31789 MB host RAM, Java `21.0.13.1`
 - **Container Limits:** `6 GB RAM / 8 CPUs per engine container (isolated runs)`
@@ -11,26 +11,26 @@
 
 | Engine | Status | Bulk Load | Throughput | Index Build | Total Ready | Data (MB) | Indexes (MB) | Total Disk (MB) | Peak RAM (MB) |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **PostgreSQL 17 (pg_trgm GIN)** | SUCCESS | 7.44s | 268,709 r/s | 70.75s | **78.19s** | 919.9 | 1359.6 | **2279.5** | 2044.9 |
-| **PostgreSQL + ParadeDB (BM25)** | SUCCESS | 5.83s | 342,877 r/s | 10.57s | **16.41s** | 917.9 | 321.3 | **1239.2** | 964.0 |
-| **ClickHouse (MergeTree + ngram)** | SUCCESS | 2.25s | 889,680 r/s | 9.17s | **11.42s** | 101.7 | 5.4 | **107.1** | 1710.1 |
-| **OpenSearch 2.18 (Inverted Index)** | SUCCESS | 93.81s | 21,321 r/s | 1.59s | **95.40s** | 1500.8 | 0.0 | **1500.8** | 3917.8 |
-| **Meilisearch 1.12 (LMDB)** | SUCCESS | 16.69s | 119,839 r/s | 90.85s | **107.54s** | 7607.7 | 0.0 | **7607.7** | 2119.7 |
-| **DuckDB + Parquet (Embedded)** | SUCCESS | 2.08s | 959,693 r/s | 0.00s | **2.08s** | 90.4 | 0.0 | **90.4** | 3298.0 |
+| **PostgreSQL 17 (pg_trgm GIN)** | SUCCESS | 16.76s | 298,294 r/s | 174.01s | **190.77s** | 2295.7 | 3074.9 | **5370.6** | 2454.5 |
+| **PostgreSQL + ParadeDB (BM25)** | SUCCESS | 15.55s | 321,564 r/s | 35.71s | **51.26s** | 2294.8 | 789.5 | **3084.3** | 3108.9 |
+| **ClickHouse (MergeTree + ngram)** | SUCCESS | 5.42s | 921,999 r/s | 7.29s | **12.71s** | 253.3 | 12.3 | **265.7** | 2604.0 |
+| **OpenSearch 2.18 (Inverted Index)** | SUCCESS | 236.81s | 21,114 r/s | 1.22s | **238.03s** | 3619.1 | 0.0 | **3619.1** | 5092.4 |
+| **Meilisearch 1.12 (LMDB)** | SUCCESS | 37.03s | 135,029 r/s | 301.93s | **338.96s** | 19677.9 | 0.0 | **19677.9** | 3545.1 |
+| **DuckDB + Parquet (Embedded)** | SUCCESS | 6.85s | 729,501 r/s | 0.00s | **6.85s** | 225.7 | 0.0 | **225.7** | 5593.1 |
 
 ## 2. Query Latency Matrix — Warm p50 (ms)
 
 | Query | Description | postgres | paradedb | clickhouse | opensearch | meilisearch | duckdb |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Q1** | Selective 1-Col Substring | 55.4 ms | 22.4 ms | 109.4 ms | 990.6 ms | 7.2 ms | 245.4 ms |
-| **Q2** | Realistic 3-Col Filter | 113.6 ms | 22.6 ms | 101.2 ms | 907.6 ms | 64.0 ms | 258.2 ms |
-| **Q3** | Heavy 5-Col Simultaneous | 164.7 ms | 37.6 ms | 121.1 ms | 404.1 ms | 76.6 ms | 316.3 ms |
-| **Q4** | Nightmare ALL 8 Columns | 147.5 ms | 37.2 ms | 107.0 ms | 42.8 ms | 97.9 ms | 288.9 ms |
-| **Q5** | Low-Selectivity + Sort Top 50 | 16.8 ms | 23.6 ms | 122.8 ms | 144.7 ms | 73.2 ms | 202.5 ms |
-| **Q6** | Short 2-Char Substring | 16.9 ms | 18.4 ms | 119.8 ms | 122.2 ms | 3.4 ms | 179.9 ms |
-| **Q7** | Broad Exact COUNT(*) | 215.8 ms | 25.7 ms | 65.6 ms | 4.3 ms | 70.0 ms | 179.3 ms |
-| **Q8** | Analytical Aggregation | 146.8 ms | 39.6 ms | 51.0 ms | 6.5 ms | N/A | 153.7 ms |
-| **Q9** | Deep Pagination (Offset 5,000) | 46.8 ms | 66.1 ms | 164.8 ms | 1122.9 ms | 24.8 ms | 203.7 ms |
+| **Q1** | Selective 1-Col Substring | 70.7 ms | 19.6 ms | 257.7 ms | 2416.2 ms | 11.3 ms | 318.3 ms |
+| **Q2** | Realistic 3-Col Filter | 271.0 ms | 27.5 ms | 242.0 ms | 2223.9 ms | 135.6 ms | 471.5 ms |
+| **Q3** | Heavy 5-Col Simultaneous | 168.5 ms | 45.4 ms | 290.2 ms | 938.5 ms | 159.1 ms | 594.2 ms |
+| **Q4** | Nightmare ALL 8 Columns | 233.1 ms | 47.0 ms | 248.2 ms | 79.0 ms | 208.6 ms | 555.5 ms |
+| **Q5** | Low-Selectivity + Sort Top 50 | 14.3 ms | 33.5 ms | 298.5 ms | 133.0 ms | 150.4 ms | 212.1 ms |
+| **Q6** | Short 2-Char Substring | 27.9 ms | 25.1 ms | 267.8 ms | 112.3 ms | 4.3 ms | 192.9 ms |
+| **Q7** | Broad Exact COUNT(*) | 520.0 ms | 25.2 ms | 145.1 ms | 4.6 ms | 149.7 ms | 355.6 ms |
+| **Q8** | Analytical Aggregation | 323.3 ms | 69.2 ms | 110.0 ms | 6.1 ms | N/A | 312.1 ms |
+| **Q9** | Deep Pagination (Offset 5,000) | 41.2 ms | 106.5 ms | 369.9 ms | 1665.5 ms | 49.2 ms | 210.9 ms |
 
 ## 3. Cold vs Warm p95 Latency & Match Count Verification
 
@@ -39,106 +39,106 @@
 
 | Engine | Cold (ms) | Warm p50 (ms) | Warm p95 (ms) | Matches | Semantics / Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| PostgreSQL 17 (pg_trgm GIN) | 58.3 | 55.4 | 59.4 | 50 | Exact Substring (ILIKE) |
-| PostgreSQL + ParadeDB (BM25) | 24.2 | 22.4 | 33.2 | 50 | Token / Substring Hybrid |
-| ClickHouse (MergeTree + ngram) | 139.1 | 109.4 | 137.8 | 50 | Exact Substring (ILIKE) |
-| OpenSearch 2.18 (Inverted Index) | 1128.7 | 990.6 | 1030.2 | 50 | Exact Substring (Wildcard/Ngram) |
-| Meilisearch 1.12 (LMDB) | 77.6 | 7.2 | 10.9 | 20,000+ | Token / Prefix / Contains |
-| DuckDB + Parquet (Embedded) | 271.7 | 245.4 | 308.7 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL 17 (pg_trgm GIN) | 152.5 | 70.7 | 75.3 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL + ParadeDB (BM25) | 39.2 | 19.6 | 21.5 | 50 | Token / Substring Hybrid |
+| ClickHouse (MergeTree + ngram) | 253.4 | 257.7 | 277.4 | 50 | Exact Substring (ILIKE) |
+| OpenSearch 2.18 (Inverted Index) | 2871.0 | 2416.2 | 2444.5 | 50 | Exact Substring (Wildcard/Ngram) |
+| Meilisearch 1.12 (LMDB) | 172.5 | 11.3 | 12.1 | 20,000+ | Token / Prefix / Contains |
+| DuckDB + Parquet (Embedded) | 328.1 | 318.3 | 354.4 | 50 | Exact Substring (ILIKE) |
 
 ### Q2 — Realistic 3-Col Filter
 > keyword='running' + geo_target='madrid' + brand='nike' (top 50)
 
 | Engine | Cold (ms) | Warm p50 (ms) | Warm p95 (ms) | Matches | Semantics / Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| PostgreSQL 17 (pg_trgm GIN) | 112.2 | 113.6 | 119.2 | 50 | Exact Substring (ILIKE) |
-| PostgreSQL + ParadeDB (BM25) | 22.0 | 22.6 | 28.8 | 50 | Token / Substring Hybrid |
-| ClickHouse (MergeTree + ngram) | 99.4 | 101.2 | 107.2 | 50 | Exact Substring (ILIKE) |
-| OpenSearch 2.18 (Inverted Index) | 917.0 | 907.6 | 915.1 | 50 | Exact Substring (Wildcard/Ngram) |
-| Meilisearch 1.12 (LMDB) | 104.4 | 64.0 | 64.6 | 5,327+ | Token / Prefix / Contains |
-| DuckDB + Parquet (Embedded) | 280.4 | 258.2 | 263.1 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL 17 (pg_trgm GIN) | 610.3 | 271.0 | 284.7 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL + ParadeDB (BM25) | 34.1 | 27.5 | 47.6 | 50 | Token / Substring Hybrid |
+| ClickHouse (MergeTree + ngram) | 222.5 | 242.0 | 249.9 | 50 | Exact Substring (ILIKE) |
+| OpenSearch 2.18 (Inverted Index) | 2514.8 | 2223.9 | 2254.8 | 50 | Exact Substring (Wildcard/Ngram) |
+| Meilisearch 1.12 (LMDB) | 194.0 | 135.6 | 137.3 | 13,427+ | Token / Prefix / Contains |
+| DuckDB + Parquet (Embedded) | 483.5 | 471.5 | 493.8 | 50 | Exact Substring (ILIKE) |
 
 ### Q3 — Heavy 5-Col Simultaneous
 > keyword='ofertas' + category='tecnología' + geo='españa' + campaign='mobile' + snippet='envío'
 
 | Engine | Cold (ms) | Warm p50 (ms) | Warm p95 (ms) | Matches | Semantics / Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| PostgreSQL 17 (pg_trgm GIN) | 171.4 | 164.7 | 169.0 | 50 | Exact Substring (ILIKE) |
-| PostgreSQL + ParadeDB (BM25) | 33.6 | 37.6 | 39.5 | 50 | Token / Substring Hybrid |
-| ClickHouse (MergeTree + ngram) | 117.1 | 121.1 | 140.5 | 50 | Exact Substring (ILIKE) |
-| OpenSearch 2.18 (Inverted Index) | 441.0 | 404.1 | 449.7 | 50 | Exact Substring (Wildcard/Ngram) |
-| Meilisearch 1.12 (LMDB) | 121.0 | 76.6 | 77.1 | 1,251+ | Token / Prefix / Contains |
-| DuckDB + Parquet (Embedded) | 307.7 | 316.3 | 373.5 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL 17 (pg_trgm GIN) | 432.3 | 168.5 | 204.8 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL + ParadeDB (BM25) | 77.4 | 45.4 | 61.5 | 50 | Token / Substring Hybrid |
+| ClickHouse (MergeTree + ngram) | 306.7 | 290.2 | 303.9 | 50 | Exact Substring (ILIKE) |
+| OpenSearch 2.18 (Inverted Index) | 1494.1 | 938.5 | 1090.9 | 50 | Exact Substring (Wildcard/Ngram) |
+| Meilisearch 1.12 (LMDB) | 260.7 | 159.1 | 163.8 | 2,991+ | Token / Prefix / Contains |
+| DuckDB + Parquet (Embedded) | 623.6 | 594.2 | 611.6 | 50 | Exact Substring (ILIKE) |
 
 ### Q4 — Nightmare ALL 8 Columns
 > All 8 text columns filtered simultaneously (keyword, seed, category, brand, geo, campaign, url, snippet)
 
 | Engine | Cold (ms) | Warm p50 (ms) | Warm p95 (ms) | Matches | Semantics / Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| PostgreSQL 17 (pg_trgm GIN) | 146.8 | 147.5 | 161.7 | 41 | Exact Substring (ILIKE) |
-| PostgreSQL + ParadeDB (BM25) | 62.2 | 37.2 | 41.6 | 41 | Token / Substring Hybrid |
-| ClickHouse (MergeTree + ngram) | 118.4 | 107.0 | 114.5 | 41 | Exact Substring (ILIKE) |
-| OpenSearch 2.18 (Inverted Index) | 48.4 | 42.8 | 76.8 | 41 | Exact Substring (Wildcard/Ngram) |
-| Meilisearch 1.12 (LMDB) | 135.1 | 97.9 | 101.4 | 41+ | Token / Prefix / Contains |
-| DuckDB + Parquet (Embedded) | 297.1 | 288.9 | 302.4 | 41 | Exact Substring (ILIKE) |
+| PostgreSQL 17 (pg_trgm GIN) | 287.7 | 233.1 | 236.5 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL + ParadeDB (BM25) | 52.9 | 47.0 | 48.2 | 50 | Token / Substring Hybrid |
+| ClickHouse (MergeTree + ngram) | 267.2 | 248.2 | 262.6 | 50 | Exact Substring (ILIKE) |
+| OpenSearch 2.18 (Inverted Index) | 393.7 | 79.0 | 143.6 | 50 | Exact Substring (Wildcard/Ngram) |
+| Meilisearch 1.12 (LMDB) | 301.4 | 208.6 | 218.0 | 98+ | Token / Prefix / Contains |
+| DuckDB + Parquet (Embedded) | 534.3 | 555.5 | 588.4 | 50 | Exact Substring (ILIKE) |
 
 ### Q5 — Low-Selectivity + Sort Top 50
 > keyword='comprar' + geo='españa' ORDER BY search_volume DESC LIMIT 50 (classic GIN heap-sort stress)
 
 | Engine | Cold (ms) | Warm p50 (ms) | Warm p95 (ms) | Matches | Semantics / Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| PostgreSQL 17 (pg_trgm GIN) | 15.4 | 16.8 | 16.9 | 50 | Exact Substring (ILIKE) |
-| PostgreSQL + ParadeDB (BM25) | 25.1 | 23.6 | 30.8 | 50 | Token / Substring Hybrid |
-| ClickHouse (MergeTree + ngram) | 119.3 | 122.8 | 128.2 | 50 | Exact Substring (ILIKE) |
-| OpenSearch 2.18 (Inverted Index) | 1458.6 | 144.7 | 1284.8 | 50 | Exact Substring (Wildcard/Ngram) |
-| Meilisearch 1.12 (LMDB) | 125.2 | 73.2 | 83.9 | 20,000+ | Token / Prefix / Contains |
-| DuckDB + Parquet (Embedded) | 204.1 | 202.5 | 205.7 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL 17 (pg_trgm GIN) | 13.2 | 14.3 | 20.9 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL + ParadeDB (BM25) | 36.7 | 33.5 | 41.4 | 50 | Token / Substring Hybrid |
+| ClickHouse (MergeTree + ngram) | 279.6 | 298.5 | 309.6 | 50 | Exact Substring (ILIKE) |
+| OpenSearch 2.18 (Inverted Index) | 3616.2 | 133.0 | 3179.0 | 50 | Exact Substring (Wildcard/Ngram) |
+| Meilisearch 1.12 (LMDB) | 292.2 | 150.4 | 154.3 | 20,000+ | Token / Prefix / Contains |
+| DuckDB + Parquet (Embedded) | 209.1 | 212.1 | 213.4 | 50 | Exact Substring (ILIKE) |
 
 ### Q6 — Short 2-Char Substring
 > geo_target contains 'ma' (exposes 3-gram index blind spot on <3 chars)
 
 | Engine | Cold (ms) | Warm p50 (ms) | Warm p95 (ms) | Matches | Semantics / Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| PostgreSQL 17 (pg_trgm GIN) | 11.1 | 16.9 | 20.9 | 50 | Exact Substring (ILIKE) |
-| PostgreSQL + ParadeDB (BM25) | 26.1 | 18.4 | 25.1 | 50 | Token / Substring Hybrid |
-| ClickHouse (MergeTree + ngram) | 124.0 | 119.8 | 125.6 | 50 | Exact Substring (ILIKE) |
-| OpenSearch 2.18 (Inverted Index) | 82.4 | 122.2 | 1696.2 | 50 | Exact Substring (Wildcard/Ngram) |
-| Meilisearch 1.12 (LMDB) | 32.7 | 3.4 | 4.1 | 20,000+ | Token / Prefix / Contains |
-| DuckDB + Parquet (Embedded) | 181.8 | 179.9 | 201.5 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL 17 (pg_trgm GIN) | 14.9 | 27.9 | 36.6 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL + ParadeDB (BM25) | 41.2 | 25.1 | 29.9 | 50 | Token / Substring Hybrid |
+| ClickHouse (MergeTree + ngram) | 278.1 | 267.8 | 271.7 | 50 | Exact Substring (ILIKE) |
+| OpenSearch 2.18 (Inverted Index) | 139.4 | 112.3 | 4301.2 | 50 | Exact Substring (Wildcard/Ngram) |
+| Meilisearch 1.12 (LMDB) | 109.5 | 4.3 | 5.5 | 20,000+ | Token / Prefix / Contains |
+| DuckDB + Parquet (Embedded) | 189.1 | 192.9 | 203.9 | 50 | Exact Substring (ILIKE) |
 
 ### Q7 — Broad Exact COUNT(*)
 > Exact match count for keyword='ofertas' + campaign_tag='mobile'
 
 | Engine | Cold (ms) | Warm p50 (ms) | Warm p95 (ms) | Matches | Semantics / Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| PostgreSQL 17 (pg_trgm GIN) | 225.8 | 215.8 | 222.2 | 39,797 | Exact Substring (ILIKE) |
-| PostgreSQL + ParadeDB (BM25) | 31.6 | 25.7 | 29.7 | 39,797 | Token / Substring Hybrid |
-| ClickHouse (MergeTree + ngram) | 63.5 | 65.6 | 65.9 | 39,797 | Exact Substring (ILIKE) |
-| OpenSearch 2.18 (Inverted Index) | 1970.0 | 4.3 | 5.5 | 39,797 | Exact Substring (Wildcard/Ngram) |
-| Meilisearch 1.12 (LMDB) | 70.6 | 70.0 | 72.0 | 20,000+ | Token / Prefix / Contains |
-| DuckDB + Parquet (Embedded) | 182.4 | 179.3 | 215.9 | 39,797 | Exact Substring (ILIKE) |
+| PostgreSQL 17 (pg_trgm GIN) | 873.7 | 520.0 | 535.1 | 98,857 | Exact Substring (ILIKE) |
+| PostgreSQL + ParadeDB (BM25) | 27.1 | 25.2 | 28.8 | 98,857 | Token / Substring Hybrid |
+| ClickHouse (MergeTree + ngram) | 126.9 | 145.1 | 181.1 | 98,857 | Exact Substring (ILIKE) |
+| OpenSearch 2.18 (Inverted Index) | 4916.8 | 4.6 | 7.2 | 98,857 | Exact Substring (Wildcard/Ngram) |
+| Meilisearch 1.12 (LMDB) | 141.0 | 149.7 | 156.8 | 20,000+ | Token / Prefix / Contains |
+| DuckDB + Parquet (Embedded) | 354.7 | 355.6 | 368.4 | 98,857 | Exact Substring (ILIKE) |
 
 ### Q8 — Analytical Aggregation
 > COUNT(*), AVG(cpc_cents), SUM(search_volume) for category='deportes' + geo='españa' + campaign='performance'
 
 | Engine | Cold (ms) | Warm p50 (ms) | Warm p95 (ms) | Matches | Semantics / Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| PostgreSQL 17 (pg_trgm GIN) | 148.3 | 146.8 | 151.5 | 76,522 | Exact Substring (ILIKE) |
-| PostgreSQL + ParadeDB (BM25) | 61.0 | 39.6 | 44.0 | 76,522 | Token / Substring Hybrid |
-| ClickHouse (MergeTree + ngram) | 46.1 | 51.0 | 74.2 | 76,522 | Exact Substring (ILIKE) |
-| OpenSearch 2.18 (Inverted Index) | 5381.4 | 6.5 | 8.5 | 76,522 | Exact Substring (Wildcard/Ngram) |
+| PostgreSQL 17 (pg_trgm GIN) | 526.9 | 323.3 | 354.6 | 191,281 | Exact Substring (ILIKE) |
+| PostgreSQL + ParadeDB (BM25) | 84.6 | 69.2 | 77.2 | 191,281 | Token / Substring Hybrid |
+| ClickHouse (MergeTree + ngram) | 114.5 | 110.0 | 120.7 | 191,281 | Exact Substring (ILIKE) |
+| OpenSearch 2.18 (Inverted Index) | 13924.5 | 6.1 | 8.4 | 191,281 | Exact Substring (Wildcard/Ngram) |
 | Meilisearch 1.12 (LMDB) | - | - | - | - | Engine does not natively support SQL-style AVG/SUM aggregations |
-| DuckDB + Parquet (Embedded) | 158.1 | 153.7 | 156.4 | 76,522 | Exact Substring (ILIKE) |
+| DuckDB + Parquet (Embedded) | 319.9 | 312.1 | 507.5 | 191,281 | Exact Substring (ILIKE) |
 
 ### Q9 — Deep Pagination (Offset 5,000)
 > geo='españa' + campaign='2026' ORDER BY search_volume DESC LIMIT 50 OFFSET 5000
 
 | Engine | Cold (ms) | Warm p50 (ms) | Warm p95 (ms) | Matches | Semantics / Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| PostgreSQL 17 (pg_trgm GIN) | 64.0 | 46.8 | 48.1 | 50 | Exact Substring (ILIKE) |
-| PostgreSQL + ParadeDB (BM25) | 71.0 | 66.1 | 69.4 | 50 | Token / Substring Hybrid |
-| ClickHouse (MergeTree + ngram) | 176.3 | 164.8 | 170.8 | 50 | Exact Substring (ILIKE) |
-| OpenSearch 2.18 (Inverted Index) | 1118.6 | 1122.9 | 2153.0 | 50 | Exact Substring (Wildcard/Ngram) |
-| Meilisearch 1.12 (LMDB) | 59.3 | 24.8 | 26.9 | 20,000+ | Token / Prefix / Contains |
-| DuckDB + Parquet (Embedded) | 201.6 | 203.7 | 206.3 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL 17 (pg_trgm GIN) | 70.0 | 41.2 | 45.8 | 50 | Exact Substring (ILIKE) |
+| PostgreSQL + ParadeDB (BM25) | 340.3 | 106.5 | 138.4 | 50 | Token / Substring Hybrid |
+| ClickHouse (MergeTree + ngram) | 399.3 | 369.9 | 394.4 | 50 | Exact Substring (ILIKE) |
+| OpenSearch 2.18 (Inverted Index) | 1667.2 | 1665.5 | 5396.1 | 50 | Exact Substring (Wildcard/Ngram) |
+| Meilisearch 1.12 (LMDB) | 253.9 | 49.2 | 76.3 | 20,000+ | Token / Prefix / Contains |
+| DuckDB + Parquet (Embedded) | 224.4 | 210.9 | 214.8 | 50 | Exact Substring (ILIKE) |
 
