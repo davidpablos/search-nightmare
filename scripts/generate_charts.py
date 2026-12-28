@@ -279,7 +279,7 @@ def generate_readiness_chart(suite):
 
 
 def generate_executive_scorecard(suite):
-    """Chart 4: Traffic-light Executive Scorecard with generous column widths and proper colored pill text."""
+    """Chart 4: Self-contained Traffic-light Executive Scorecard with raw values under every pill and metric legend."""
     engines = [e for e in suite["engines"] if e["status"] == "SUCCESS"]
     _, rows_short = fmt_rows_label(suite["rowCount"])
 
@@ -305,28 +305,52 @@ def generate_executive_scorecard(suite):
         s_ready = inv_score(e["totalReadyTimeMs"], best_ready, worst_ready)
         s_disk = inv_score(e["totalDiskMb"], best_disk, worst_disk)
         s_ram = inv_score(e["peakContainerRamMb"], best_ram, worst_ram)
-        s_filter = inv_score(query_val(e, "Q4"), min(q4_vals), max(q4_vals))
+        q4_ms = query_val(e, "Q4")
+        s_filter = inv_score(q4_ms, min(q4_vals), max(q4_vals))
         q8_cold = query_val(e, "Q8", "coldMs")
         s_analytics = inv_score(q8_cold, min(q8_vals), max(q8_vals)) if q8_cold is not None else 0
         overall = int(round(s_ready * 0.20 + s_disk * 0.22 + s_ram * 0.13 + s_filter * 0.25 + s_analytics * 0.20))
-        rows.append((e, overall, [s_filter, s_analytics, s_ready, s_disk, s_ram]))
+
+        raw_q4 = f"{q4_ms:.0f} ms" if q4_ms is not None else "—"
+        raw_q8 = ("No AVG/SUM" if q8_cold is None else (f"{q8_cold / 1000:.1f} s" if q8_cold >= 1000 else f"{q8_cold:.0f} ms"))
+        raw_ready = f"{e['totalReadyTimeMs'] / 1000.0:.1f} s"
+        raw_disk = fmt_size(e["totalDiskMb"])
+        raw_ram = f"{e['peakContainerRamMb'] / 1024.0:.2f} GB"
+
+        rows.append((e, overall, [
+            (s_filter, raw_q4),
+            (s_analytics, raw_q8),
+            (s_ready, raw_ready),
+            (s_disk, raw_disk),
+            (s_ram, raw_ram),
+        ]))
 
     rows.sort(key=lambda r: r[1], reverse=True)
 
-    width, height = 960, 450
+    width, height = 980, 565
     parts = [svg_header(
         width, height,
-        f"Executive Scorecard ({rows_short} Rows) — Overall Engine Score (0–100)",
-        "Weighted business score: 8-Col Filter (25%), Cold Analytics (20%), Disk Savings (22%), Fast Readiness (20%), RAM (13%)."
+        f"Executive Scorecard ({rows_short} Rows) — Score (0–100) + Measured Value",
+        "Each cell shows a relative 0–100 score (100 = best in run) with the exact measured value underneath."
     )]
 
-    headers = ["Engine", "Overall", "8-Col Filter", "Analytics", "Fast Ready", "Disk Savings", "RAM Eff."]
-    col_x = [36, 325, 435, 540, 645, 755, 865]
-    y_hdr = 104
-    for hx, htext in zip(col_x, headers):
+    headers = [
+        ("Engine", ""),
+        ("Overall", "Weighted"),
+        ("8-Col Wait", "25% weight"),
+        ("Analytics", "20% weight"),
+        ("Fast Ready", "20% weight"),
+        ("Disk Savings", "22% weight"),
+        ("RAM Eff.", "13% weight"),
+    ]
+    col_x = [36, 330, 442, 552, 662, 772, 882]
+    y_hdr = 98
+    for hx, (htext, hsub) in zip(col_x, headers):
         anchor = "start" if hx == 36 else "middle"
-        parts.append(f'  <text class="muted" x="{hx}" y="{y_hdr}" text-anchor="{anchor}" style="font-weight:700;fill:#cbd5e1">{htext}</text>')
-    parts.append(f'  <line x1="32" y1="{y_hdr + 11}" x2="{width - 32}" y2="{y_hdr + 11}" stroke="#334155" stroke-width="1"/>')
+        parts.append(f'  <text class="muted" x="{hx}" y="{y_hdr}" text-anchor="{anchor}" style="font-weight:700;fill:#e2e8f0;font-size:12px">{htext}</text>')
+        if hsub:
+            parts.append(f'  <text class="muted" x="{hx}" y="{y_hdr + 14}" text-anchor="{anchor}" style="fill:#64748b;font-size:10px">{hsub}</text>')
+    parts.append(f'  <line x1="32" y1="{y_hdr + 22}" x2="{width - 32}" y2="{y_hdr + 22}" stroke="#334155" stroke-width="1"/>')
 
     def badge_color(score):
         if score == 0:
@@ -339,27 +363,33 @@ def generate_executive_scorecard(suite):
             return ("#451a03", "#fcd34d", str(score))
         return ("#4c0519", "#fda4af", str(score))
 
-    row_h = 49
-    for idx, (e, overall, scores) in enumerate(rows):
-        y = y_hdr + 26 + idx * row_h
+    row_h = 56
+    for idx, (e, overall, metrics) in enumerate(rows):
+        y = y_hdr + 34 + idx * row_h
         name = SHORT_NAMES.get(e["engineId"], e["engineName"])
         color = COLORS.get(e["engineId"], "#6366f1")
 
-        parts.append(f'  <rect x="28" y="{y - 8}" width="{width - 56}" height="40" rx="8" fill="#1e293b" opacity="{0.88 if idx == 0 else 0.48}"/>')
-        parts.append(f'  <circle cx="46" cy="{y + 12}" r="5" fill="{color}"/>')
-        parts.append(f'  <text class="label" x="60" y="{y + 16}">#{idx + 1} {escape(name)}</text>')
+        parts.append(f'  <rect x="28" y="{y - 4}" width="{width - 56}" height="48" rx="8" fill="#1e293b" opacity="{0.88 if idx == 0 else 0.48}"/>')
+        parts.append(f'  <circle cx="46" cy="{y + 20}" r="5" fill="{color}"/>')
+        parts.append(f'  <text class="label" x="60" y="{y + 24}">#{idx + 1} {escape(name)}</text>')
 
         bg, fg, txt = badge_color(overall)
-        parts.append(f'  <rect x="{col_x[1] - 36}" y="{y}" width="72" height="24" rx="12" fill="{bg}" stroke="{fg}" stroke-opacity="0.45"/>')
-        parts.append(f'  <text class="val" x="{col_x[1]}" y="{y + 16}" text-anchor="middle" style="fill:{fg}">{txt}/100</text>')
+        parts.append(f'  <rect x="{col_x[1] - 36}" y="{y + 8}" width="72" height="24" rx="12" fill="{bg}" stroke="{fg}" stroke-opacity="0.45"/>')
+        parts.append(f'  <text class="val" x="{col_x[1]}" y="{y + 24}" text-anchor="middle" style="fill:{fg}">{txt}/100</text>')
 
-        for c_i, sc in enumerate(scores):
+        for c_i, (sc, raw_val) in enumerate(metrics):
             bg, fg, txt = badge_color(sc)
             cx = col_x[c_i + 2]
-            parts.append(f'  <rect x="{cx - 28}" y="{y + 1}" width="56" height="22" rx="6" fill="{bg}"/>')
+            parts.append(f'  <rect x="{cx - 26}" y="{y + 2}" width="52" height="20" rx="6" fill="{bg}"/>')
             parts.append(f'  <text class="val" x="{cx}" y="{y + 16}" text-anchor="middle" style="fill:{fg}">{txt}</text>')
+            parts.append(f'  <text class="axis" x="{cx}" y="{y + 36}" text-anchor="middle" style="fill:#94a3b8;font-size:10px">{escape(raw_val)}</text>')
 
-    parts.append(f'  <text class="muted" x="32" y="{height - 18}">Green (≥80): Excellent · Blue (55–79): Good · Amber (35–54): Acceptable · Red (&lt;35 / N/A): Bottleneck or unsupported</text>')
+    # Self-contained metric guide box at the bottom
+    box_y = y_hdr + 34 + len(rows) * row_h + 8
+    parts.append(f'  <rect x="28" y="{box_y}" width="{width - 56}" height="68" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1"/>')
+    parts.append(f'  <text class="muted" x="42" y="{box_y + 19}" style="fill:#cbd5e1"><tspan font-weight="700" fill="#6ee7b7">8-Col Wait:</tspan> Q4 warm p50 filtering all 8 text cols  ·  <tspan font-weight="700" fill="#c084fc">Analytics:</tspan> Q8 cold COUNT + AVG(cpc) + SUM(vol)  ·  <tspan font-weight="700" fill="#fbbf24">Fast Ready:</tspan> Bulk load + index build</text>')
+    parts.append(f'  <text class="muted" x="42" y="{box_y + 39}" style="fill:#cbd5e1"><tspan font-weight="700" fill="#38bdf8">Disk Savings:</tspan> Total disk (table + indexes)  ·  <tspan font-weight="700" fill="#22d3ee">RAM Eff.:</tspan> Peak container RAM (6 GB / 8 CPU cap)</text>')
+    parts.append(f'  <text class="muted" x="42" y="{box_y + 57}" style="fill:#94a3b8">Scale: Green (≥80) Excellent · Blue (55–79) Good · Amber (35–54) Acceptable · Red (&lt;35 / N/A) Bottleneck or unsupported</text>')
     parts.append("</svg>\n")
     (OUT_DIR / "04-executive-scorecard.svg").write_text("\n".join(parts), encoding="utf-8")
 

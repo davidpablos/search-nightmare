@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 450" width="960" height="450" role="img" aria-label="Executive Scorecard (5M Rows) — Overall Engine Score (0–100)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 565" width="980" height="565" role="img" aria-label="Executive Scorecard (5M Rows) — Score (0–100) + Measured Value">
   <defs>
     <style>
       .bg { fill: #0f172a; }
@@ -10,107 +10,146 @@
       .axis { font: 600 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: #94a3b8; }
     </style>
   </defs>
-  <rect class="bg" x="0" y="0" width="960" height="450" rx="14"/>
-  <text class="title" x="32" y="40">Executive Scorecard (5M Rows) — Overall Engine Score (0–100)</text>
-  <text class="subtitle" x="32" y="62">Weighted business score: 8-Col Filter (25%), Cold Analytics (20%), Disk Savings (22%), Fast Readiness (20%), RAM (13%).</text>
+  <rect class="bg" x="0" y="0" width="980" height="565" rx="14"/>
+  <text class="title" x="32" y="40">Executive Scorecard (5M Rows) — Score (0–100) + Measured Value</text>
+  <text class="subtitle" x="32" y="62">Each cell shows a relative 0–100 score (100 = best in run) with the exact measured value underneath.</text>
 
-  <text class="muted" x="36" y="104" text-anchor="start" style="font-weight:700;fill:#cbd5e1">Engine</text>
-  <text class="muted" x="325" y="104" text-anchor="middle" style="font-weight:700;fill:#cbd5e1">Overall</text>
-  <text class="muted" x="435" y="104" text-anchor="middle" style="font-weight:700;fill:#cbd5e1">8-Col Filter</text>
-  <text class="muted" x="540" y="104" text-anchor="middle" style="font-weight:700;fill:#cbd5e1">Analytics</text>
-  <text class="muted" x="645" y="104" text-anchor="middle" style="font-weight:700;fill:#cbd5e1">Fast Ready</text>
-  <text class="muted" x="755" y="104" text-anchor="middle" style="font-weight:700;fill:#cbd5e1">Disk Savings</text>
-  <text class="muted" x="865" y="104" text-anchor="middle" style="font-weight:700;fill:#cbd5e1">RAM Eff.</text>
-  <line x1="32" y1="115" x2="928" y2="115" stroke="#334155" stroke-width="1"/>
-  <rect x="28" y="122" width="904" height="40" rx="8" fill="#1e293b" opacity="0.88"/>
-  <circle cx="46" cy="142" r="5" fill="#f59e0b"/>
-  <text class="label" x="60" y="146">#1 ClickHouse</text>
-  <rect x="289" y="130" width="72" height="24" rx="12" fill="#064e3b" stroke="#6ee7b7" stroke-opacity="0.45"/>
-  <text class="val" x="325" y="146" text-anchor="middle" style="fill:#6ee7b7">81/100</text>
-  <rect x="407" y="131" width="56" height="22" rx="6" fill="#451a03"/>
-  <text class="val" x="435" y="146" text-anchor="middle" style="fill:#fcd34d">46</text>
-  <rect x="512" y="131" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="540" y="146" text-anchor="middle" style="fill:#6ee7b7">95</text>
-  <rect x="617" y="131" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="645" y="146" text-anchor="middle" style="fill:#6ee7b7">87</text>
-  <rect x="727" y="131" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="755" y="146" text-anchor="middle" style="fill:#6ee7b7">97</text>
-  <rect x="837" y="131" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="865" y="146" text-anchor="middle" style="fill:#6ee7b7">94</text>
-  <rect x="28" y="171" width="904" height="40" rx="8" fill="#1e293b" opacity="0.48"/>
-  <circle cx="46" cy="191" r="5" fill="#8b5cf6"/>
-  <text class="label" x="60" y="195">#2 PostgreSQL + ParadeDB</text>
-  <rect x="289" y="179" width="72" height="24" rx="12" fill="#1e3a5f" stroke="#7dd3fc" stroke-opacity="0.45"/>
-  <text class="val" x="325" y="195" text-anchor="middle" style="fill:#7dd3fc">78/100</text>
-  <rect x="407" y="180" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="435" y="195" text-anchor="middle" style="fill:#6ee7b7">100</text>
-  <rect x="512" y="180" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="540" y="195" text-anchor="middle" style="fill:#6ee7b7">100</text>
-  <rect x="617" y="180" width="56" height="22" rx="6" fill="#1e3a5f"/>
-  <text class="val" x="645" y="195" text-anchor="middle" style="fill:#7dd3fc">59</text>
-  <rect x="727" y="180" width="56" height="22" rx="6" fill="#451a03"/>
-  <text class="val" x="755" y="195" text-anchor="middle" style="fill:#fcd34d">53</text>
-  <rect x="837" y="180" width="56" height="22" rx="6" fill="#1e3a5f"/>
-  <text class="val" x="865" y="195" text-anchor="middle" style="fill:#7dd3fc">77</text>
-  <rect x="28" y="220" width="904" height="40" rx="8" fill="#1e293b" opacity="0.48"/>
-  <circle cx="46" cy="240" r="5" fill="#06b6d4"/>
-  <text class="label" x="60" y="244">#3 DuckDB + Parquet</text>
-  <rect x="289" y="228" width="72" height="24" rx="12" fill="#1e3a5f" stroke="#7dd3fc" stroke-opacity="0.45"/>
-  <text class="val" x="325" y="244" text-anchor="middle" style="fill:#7dd3fc">65/100</text>
-  <rect x="407" y="229" width="56" height="22" rx="6" fill="#4c0519"/>
-  <text class="val" x="435" y="244" text-anchor="middle" style="fill:#fda4af">20</text>
-  <rect x="512" y="229" width="56" height="22" rx="6" fill="#1e3a5f"/>
-  <text class="val" x="540" y="244" text-anchor="middle" style="fill:#7dd3fc">79</text>
-  <rect x="617" y="229" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="645" y="244" text-anchor="middle" style="fill:#6ee7b7">100</text>
-  <rect x="727" y="229" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="755" y="244" text-anchor="middle" style="fill:#6ee7b7">100</text>
-  <rect x="837" y="229" width="56" height="22" rx="6" fill="#4c0519"/>
-  <text class="val" x="865" y="244" text-anchor="middle" style="fill:#fda4af">20</text>
-  <rect x="28" y="269" width="904" height="40" rx="8" fill="#1e293b" opacity="0.48"/>
-  <circle cx="46" cy="289" r="5" fill="#3b82f6"/>
-  <text class="label" x="60" y="293">#4 PostgreSQL 17 (pg_trgm)</text>
-  <rect x="289" y="277" width="72" height="24" rx="12" fill="#1e3a5f" stroke="#7dd3fc" stroke-opacity="0.45"/>
-  <text class="val" x="325" y="293" text-anchor="middle" style="fill:#7dd3fc">55/100</text>
-  <rect x="407" y="278" width="56" height="22" rx="6" fill="#451a03"/>
-  <text class="val" x="435" y="293" text-anchor="middle" style="fill:#fcd34d">48</text>
-  <rect x="512" y="278" width="56" height="22" rx="6" fill="#1e3a5f"/>
-  <text class="val" x="540" y="293" text-anchor="middle" style="fill:#7dd3fc">71</text>
-  <rect x="617" y="278" width="56" height="22" rx="6" fill="#4c0519"/>
-  <text class="val" x="645" y="293" text-anchor="middle" style="fill:#fda4af">32</text>
-  <rect x="727" y="278" width="56" height="22" rx="6" fill="#451a03"/>
-  <text class="val" x="755" y="293" text-anchor="middle" style="fill:#fcd34d">43</text>
-  <rect x="837" y="278" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="865" y="293" text-anchor="middle" style="fill:#6ee7b7">100</text>
-  <rect x="28" y="318" width="904" height="40" rx="8" fill="#1e293b" opacity="0.48"/>
-  <circle cx="46" cy="338" r="5" fill="#10b981"/>
-  <text class="label" x="60" y="342">#5 OpenSearch 2.18</text>
-  <rect x="289" y="326" width="72" height="24" rx="12" fill="#451a03" stroke="#fcd34d" stroke-opacity="0.45"/>
-  <text class="val" x="325" y="342" text-anchor="middle" style="fill:#fcd34d">45/100</text>
-  <rect x="407" y="327" width="56" height="22" rx="6" fill="#064e3b"/>
-  <text class="val" x="435" y="342" text-anchor="middle" style="fill:#6ee7b7">83</text>
-  <rect x="512" y="327" width="56" height="22" rx="6" fill="#4c0519"/>
-  <text class="val" x="540" y="342" text-anchor="middle" style="fill:#fda4af">20</text>
-  <rect x="617" y="327" width="56" height="22" rx="6" fill="#4c0519"/>
-  <text class="val" x="645" y="342" text-anchor="middle" style="fill:#fda4af">27</text>
-  <rect x="727" y="327" width="56" height="22" rx="6" fill="#451a03"/>
-  <text class="val" x="755" y="342" text-anchor="middle" style="fill:#fcd34d">50</text>
-  <rect x="837" y="327" width="56" height="22" rx="6" fill="#4c0519"/>
-  <text class="val" x="865" y="342" text-anchor="middle" style="fill:#fda4af">29</text>
-  <rect x="28" y="367" width="904" height="40" rx="8" fill="#1e293b" opacity="0.48"/>
-  <circle cx="46" cy="387" r="5" fill="#ec4899"/>
-  <text class="label" x="60" y="391">#6 Meilisearch 1.12</text>
-  <rect x="289" y="375" width="72" height="24" rx="12" fill="#4c0519" stroke="#fda4af" stroke-opacity="0.45"/>
-  <text class="val" x="325" y="391" text-anchor="middle" style="fill:#fda4af">30/100</text>
-  <rect x="407" y="376" width="56" height="22" rx="6" fill="#451a03"/>
-  <text class="val" x="435" y="391" text-anchor="middle" style="fill:#fcd34d">52</text>
-  <rect x="512" y="376" width="56" height="22" rx="6" fill="#450a0a"/>
-  <text class="val" x="540" y="391" text-anchor="middle" style="fill:#fca5a5">N/A</text>
-  <rect x="617" y="376" width="56" height="22" rx="6" fill="#4c0519"/>
-  <text class="val" x="645" y="391" text-anchor="middle" style="fill:#fda4af">20</text>
-  <rect x="727" y="376" width="56" height="22" rx="6" fill="#4c0519"/>
-  <text class="val" x="755" y="391" text-anchor="middle" style="fill:#fda4af">20</text>
-  <rect x="837" y="376" width="56" height="22" rx="6" fill="#1e3a5f"/>
-  <text class="val" x="865" y="391" text-anchor="middle" style="fill:#7dd3fc">64</text>
-  <text class="muted" x="32" y="432">Green (≥80): Excellent · Blue (55–79): Good · Amber (35–54): Acceptable · Red (&lt;35 / N/A): Bottleneck or unsupported</text>
+  <text class="muted" x="36" y="98" text-anchor="start" style="font-weight:700;fill:#e2e8f0;font-size:12px">Engine</text>
+  <text class="muted" x="330" y="98" text-anchor="middle" style="font-weight:700;fill:#e2e8f0;font-size:12px">Overall</text>
+  <text class="muted" x="330" y="112" text-anchor="middle" style="fill:#64748b;font-size:10px">Weighted</text>
+  <text class="muted" x="442" y="98" text-anchor="middle" style="font-weight:700;fill:#e2e8f0;font-size:12px">8-Col Wait</text>
+  <text class="muted" x="442" y="112" text-anchor="middle" style="fill:#64748b;font-size:10px">25% weight</text>
+  <text class="muted" x="552" y="98" text-anchor="middle" style="font-weight:700;fill:#e2e8f0;font-size:12px">Analytics</text>
+  <text class="muted" x="552" y="112" text-anchor="middle" style="fill:#64748b;font-size:10px">20% weight</text>
+  <text class="muted" x="662" y="98" text-anchor="middle" style="font-weight:700;fill:#e2e8f0;font-size:12px">Fast Ready</text>
+  <text class="muted" x="662" y="112" text-anchor="middle" style="fill:#64748b;font-size:10px">20% weight</text>
+  <text class="muted" x="772" y="98" text-anchor="middle" style="font-weight:700;fill:#e2e8f0;font-size:12px">Disk Savings</text>
+  <text class="muted" x="772" y="112" text-anchor="middle" style="fill:#64748b;font-size:10px">22% weight</text>
+  <text class="muted" x="882" y="98" text-anchor="middle" style="font-weight:700;fill:#e2e8f0;font-size:12px">RAM Eff.</text>
+  <text class="muted" x="882" y="112" text-anchor="middle" style="fill:#64748b;font-size:10px">13% weight</text>
+  <line x1="32" y1="120" x2="948" y2="120" stroke="#334155" stroke-width="1"/>
+  <rect x="28" y="128" width="924" height="48" rx="8" fill="#1e293b" opacity="0.88"/>
+  <circle cx="46" cy="152" r="5" fill="#f59e0b"/>
+  <text class="label" x="60" y="156">#1 ClickHouse</text>
+  <rect x="294" y="140" width="72" height="24" rx="12" fill="#064e3b" stroke="#6ee7b7" stroke-opacity="0.45"/>
+  <text class="val" x="330" y="156" text-anchor="middle" style="fill:#6ee7b7">81/100</text>
+  <rect x="416" y="134" width="52" height="20" rx="6" fill="#451a03"/>
+  <text class="val" x="442" y="148" text-anchor="middle" style="fill:#fcd34d">46</text>
+  <text class="axis" x="442" y="168" text-anchor="middle" style="fill:#94a3b8;font-size:10px">248 ms</text>
+  <rect x="526" y="134" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="552" y="148" text-anchor="middle" style="fill:#6ee7b7">95</text>
+  <text class="axis" x="552" y="168" text-anchor="middle" style="fill:#94a3b8;font-size:10px">115 ms</text>
+  <rect x="636" y="134" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="662" y="148" text-anchor="middle" style="fill:#6ee7b7">87</text>
+  <text class="axis" x="662" y="168" text-anchor="middle" style="fill:#94a3b8;font-size:10px">12.7 s</text>
+  <rect x="746" y="134" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="772" y="148" text-anchor="middle" style="fill:#6ee7b7">97</text>
+  <text class="axis" x="772" y="168" text-anchor="middle" style="fill:#94a3b8;font-size:10px">265.7 MB</text>
+  <rect x="856" y="134" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="882" y="148" text-anchor="middle" style="fill:#6ee7b7">94</text>
+  <text class="axis" x="882" y="168" text-anchor="middle" style="fill:#94a3b8;font-size:10px">2.54 GB</text>
+  <rect x="28" y="184" width="924" height="48" rx="8" fill="#1e293b" opacity="0.48"/>
+  <circle cx="46" cy="208" r="5" fill="#8b5cf6"/>
+  <text class="label" x="60" y="212">#2 PostgreSQL + ParadeDB</text>
+  <rect x="294" y="196" width="72" height="24" rx="12" fill="#1e3a5f" stroke="#7dd3fc" stroke-opacity="0.45"/>
+  <text class="val" x="330" y="212" text-anchor="middle" style="fill:#7dd3fc">78/100</text>
+  <rect x="416" y="190" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="442" y="204" text-anchor="middle" style="fill:#6ee7b7">100</text>
+  <text class="axis" x="442" y="224" text-anchor="middle" style="fill:#94a3b8;font-size:10px">47 ms</text>
+  <rect x="526" y="190" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="552" y="204" text-anchor="middle" style="fill:#6ee7b7">100</text>
+  <text class="axis" x="552" y="224" text-anchor="middle" style="fill:#94a3b8;font-size:10px">85 ms</text>
+  <rect x="636" y="190" width="52" height="20" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="662" y="204" text-anchor="middle" style="fill:#7dd3fc">59</text>
+  <text class="axis" x="662" y="224" text-anchor="middle" style="fill:#94a3b8;font-size:10px">51.3 s</text>
+  <rect x="746" y="190" width="52" height="20" rx="6" fill="#451a03"/>
+  <text class="val" x="772" y="204" text-anchor="middle" style="fill:#fcd34d">53</text>
+  <text class="axis" x="772" y="224" text-anchor="middle" style="fill:#94a3b8;font-size:10px">3.01 GB</text>
+  <rect x="856" y="190" width="52" height="20" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="882" y="204" text-anchor="middle" style="fill:#7dd3fc">77</text>
+  <text class="axis" x="882" y="224" text-anchor="middle" style="fill:#94a3b8;font-size:10px">3.04 GB</text>
+  <rect x="28" y="240" width="924" height="48" rx="8" fill="#1e293b" opacity="0.48"/>
+  <circle cx="46" cy="264" r="5" fill="#06b6d4"/>
+  <text class="label" x="60" y="268">#3 DuckDB + Parquet</text>
+  <rect x="294" y="252" width="72" height="24" rx="12" fill="#1e3a5f" stroke="#7dd3fc" stroke-opacity="0.45"/>
+  <text class="val" x="330" y="268" text-anchor="middle" style="fill:#7dd3fc">65/100</text>
+  <rect x="416" y="246" width="52" height="20" rx="6" fill="#4c0519"/>
+  <text class="val" x="442" y="260" text-anchor="middle" style="fill:#fda4af">20</text>
+  <text class="axis" x="442" y="280" text-anchor="middle" style="fill:#94a3b8;font-size:10px">556 ms</text>
+  <rect x="526" y="246" width="52" height="20" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="552" y="260" text-anchor="middle" style="fill:#7dd3fc">79</text>
+  <text class="axis" x="552" y="280" text-anchor="middle" style="fill:#94a3b8;font-size:10px">320 ms</text>
+  <rect x="636" y="246" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="662" y="260" text-anchor="middle" style="fill:#6ee7b7">100</text>
+  <text class="axis" x="662" y="280" text-anchor="middle" style="fill:#94a3b8;font-size:10px">6.9 s</text>
+  <rect x="746" y="246" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="772" y="260" text-anchor="middle" style="fill:#6ee7b7">100</text>
+  <text class="axis" x="772" y="280" text-anchor="middle" style="fill:#94a3b8;font-size:10px">225.7 MB</text>
+  <rect x="856" y="246" width="52" height="20" rx="6" fill="#4c0519"/>
+  <text class="val" x="882" y="260" text-anchor="middle" style="fill:#fda4af">20</text>
+  <text class="axis" x="882" y="280" text-anchor="middle" style="fill:#94a3b8;font-size:10px">5.46 GB</text>
+  <rect x="28" y="296" width="924" height="48" rx="8" fill="#1e293b" opacity="0.48"/>
+  <circle cx="46" cy="320" r="5" fill="#3b82f6"/>
+  <text class="label" x="60" y="324">#4 PostgreSQL 17 (pg_trgm)</text>
+  <rect x="294" y="308" width="72" height="24" rx="12" fill="#1e3a5f" stroke="#7dd3fc" stroke-opacity="0.45"/>
+  <text class="val" x="330" y="324" text-anchor="middle" style="fill:#7dd3fc">55/100</text>
+  <rect x="416" y="302" width="52" height="20" rx="6" fill="#451a03"/>
+  <text class="val" x="442" y="316" text-anchor="middle" style="fill:#fcd34d">48</text>
+  <text class="axis" x="442" y="336" text-anchor="middle" style="fill:#94a3b8;font-size:10px">233 ms</text>
+  <rect x="526" y="302" width="52" height="20" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="552" y="316" text-anchor="middle" style="fill:#7dd3fc">71</text>
+  <text class="axis" x="552" y="336" text-anchor="middle" style="fill:#94a3b8;font-size:10px">527 ms</text>
+  <rect x="636" y="302" width="52" height="20" rx="6" fill="#4c0519"/>
+  <text class="val" x="662" y="316" text-anchor="middle" style="fill:#fda4af">32</text>
+  <text class="axis" x="662" y="336" text-anchor="middle" style="fill:#94a3b8;font-size:10px">190.8 s</text>
+  <rect x="746" y="302" width="52" height="20" rx="6" fill="#451a03"/>
+  <text class="val" x="772" y="316" text-anchor="middle" style="fill:#fcd34d">43</text>
+  <text class="axis" x="772" y="336" text-anchor="middle" style="fill:#94a3b8;font-size:10px">5.24 GB</text>
+  <rect x="856" y="302" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="882" y="316" text-anchor="middle" style="fill:#6ee7b7">100</text>
+  <text class="axis" x="882" y="336" text-anchor="middle" style="fill:#94a3b8;font-size:10px">2.40 GB</text>
+  <rect x="28" y="352" width="924" height="48" rx="8" fill="#1e293b" opacity="0.48"/>
+  <circle cx="46" cy="376" r="5" fill="#10b981"/>
+  <text class="label" x="60" y="380">#5 OpenSearch 2.18</text>
+  <rect x="294" y="364" width="72" height="24" rx="12" fill="#451a03" stroke="#fcd34d" stroke-opacity="0.45"/>
+  <text class="val" x="330" y="380" text-anchor="middle" style="fill:#fcd34d">45/100</text>
+  <rect x="416" y="358" width="52" height="20" rx="6" fill="#064e3b"/>
+  <text class="val" x="442" y="372" text-anchor="middle" style="fill:#6ee7b7">83</text>
+  <text class="axis" x="442" y="392" text-anchor="middle" style="fill:#94a3b8;font-size:10px">79 ms</text>
+  <rect x="526" y="358" width="52" height="20" rx="6" fill="#4c0519"/>
+  <text class="val" x="552" y="372" text-anchor="middle" style="fill:#fda4af">20</text>
+  <text class="axis" x="552" y="392" text-anchor="middle" style="fill:#94a3b8;font-size:10px">13.9 s</text>
+  <rect x="636" y="358" width="52" height="20" rx="6" fill="#4c0519"/>
+  <text class="val" x="662" y="372" text-anchor="middle" style="fill:#fda4af">27</text>
+  <text class="axis" x="662" y="392" text-anchor="middle" style="fill:#94a3b8;font-size:10px">238.0 s</text>
+  <rect x="746" y="358" width="52" height="20" rx="6" fill="#451a03"/>
+  <text class="val" x="772" y="372" text-anchor="middle" style="fill:#fcd34d">50</text>
+  <text class="axis" x="772" y="392" text-anchor="middle" style="fill:#94a3b8;font-size:10px">3.53 GB</text>
+  <rect x="856" y="358" width="52" height="20" rx="6" fill="#4c0519"/>
+  <text class="val" x="882" y="372" text-anchor="middle" style="fill:#fda4af">29</text>
+  <text class="axis" x="882" y="392" text-anchor="middle" style="fill:#94a3b8;font-size:10px">4.97 GB</text>
+  <rect x="28" y="408" width="924" height="48" rx="8" fill="#1e293b" opacity="0.48"/>
+  <circle cx="46" cy="432" r="5" fill="#ec4899"/>
+  <text class="label" x="60" y="436">#6 Meilisearch 1.12</text>
+  <rect x="294" y="420" width="72" height="24" rx="12" fill="#4c0519" stroke="#fda4af" stroke-opacity="0.45"/>
+  <text class="val" x="330" y="436" text-anchor="middle" style="fill:#fda4af">30/100</text>
+  <rect x="416" y="414" width="52" height="20" rx="6" fill="#451a03"/>
+  <text class="val" x="442" y="428" text-anchor="middle" style="fill:#fcd34d">52</text>
+  <text class="axis" x="442" y="448" text-anchor="middle" style="fill:#94a3b8;font-size:10px">209 ms</text>
+  <rect x="526" y="414" width="52" height="20" rx="6" fill="#450a0a"/>
+  <text class="val" x="552" y="428" text-anchor="middle" style="fill:#fca5a5">N/A</text>
+  <text class="axis" x="552" y="448" text-anchor="middle" style="fill:#94a3b8;font-size:10px">No AVG/SUM</text>
+  <rect x="636" y="414" width="52" height="20" rx="6" fill="#4c0519"/>
+  <text class="val" x="662" y="428" text-anchor="middle" style="fill:#fda4af">20</text>
+  <text class="axis" x="662" y="448" text-anchor="middle" style="fill:#94a3b8;font-size:10px">339.0 s</text>
+  <rect x="746" y="414" width="52" height="20" rx="6" fill="#4c0519"/>
+  <text class="val" x="772" y="428" text-anchor="middle" style="fill:#fda4af">20</text>
+  <text class="axis" x="772" y="448" text-anchor="middle" style="fill:#94a3b8;font-size:10px">19.22 GB</text>
+  <rect x="856" y="414" width="52" height="20" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="882" y="428" text-anchor="middle" style="fill:#7dd3fc">64</text>
+  <text class="axis" x="882" y="448" text-anchor="middle" style="fill:#94a3b8;font-size:10px">3.46 GB</text>
+  <rect x="28" y="476" width="924" height="68" rx="8" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <text class="muted" x="42" y="495" style="fill:#cbd5e1"><tspan font-weight="700" fill="#6ee7b7">8-Col Wait:</tspan> Q4 warm p50 filtering all 8 text cols  ·  <tspan font-weight="700" fill="#c084fc">Analytics:</tspan> Q8 cold COUNT + AVG(cpc) + SUM(vol)  ·  <tspan font-weight="700" fill="#fbbf24">Fast Ready:</tspan> Bulk load + index build</text>
+  <text class="muted" x="42" y="515" style="fill:#cbd5e1"><tspan font-weight="700" fill="#38bdf8">Disk Savings:</tspan> Total disk (table + indexes)  ·  <tspan font-weight="700" fill="#22d3ee">RAM Eff.:</tspan> Peak container RAM (6 GB / 8 CPU cap)</text>
+  <text class="muted" x="42" y="533" style="fill:#94a3b8">Scale: Green (≥80) Excellent · Blue (55–79) Good · Amber (35–54) Acceptable · Red (&lt;35 / N/A) Bottleneck or unsupported</text>
 </svg>
