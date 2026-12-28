@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445" role="img" aria-label="Coste de Almacenamiento: Disco Real vs. Proyección a 50M filas">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445" role="img" aria-label="Storage Cost: Actual Disk Footprint vs. 50M-Row Projection">
   <defs>
     <style>
       .bg { fill: #0f172a; }
@@ -11,42 +11,42 @@
     </style>
   </defs>
   <rect class="bg" x="0" y="0" width="960" height="445" rx="14"/>
-  <text class="title" x="32" y="40">Coste de Almacenamiento: Disco Real vs. Proyección a 50M filas</text>
-  <text class="subtitle" x="32" y="62">Partiendo del mismo archivo CSV de 1.99 GB (5 millones de filas). Impacto directo en costes cloud y backups.</text>
+  <text class="title" x="32" y="40">Storage Cost: Actual Disk Footprint vs. 50M-Row Projection</text>
+  <text class="subtitle" x="32" y="62">Starting from the exact same 1.99 GB CSV (5 million rows). Direct impact on cloud disk &amp; backup bills.</text>
 
   <line x1="230" y1="104" x2="230" y2="398" stroke="#334155" stroke-width="1"/>
   <line x1="283.8" y1="104" x2="283.8" y2="398" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.2" opacity="0.55"/>
-  <rect x="277.8" y="82" width="174" height="18" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1"/>
-  <text class="axis" x="285.8" y="95" style="fill:#cbd5e1">CSV original: 1.99 GB</text>
+  <rect x="277.8" y="82" width="152" height="18" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+  <text class="axis" x="285.8" y="95" style="fill:#cbd5e1">Raw CSV: 1.99 GB</text>
   <text class="label" x="214" y="136" text-anchor="end">DuckDB + Parquet</text>
   <rect x="230" y="119" width="8.0" height="24" rx="5" fill="#06b6d4"/>
   <rect x="244.0" y="116" width="155" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
   <text class="val" x="248.0" y="131" style="fill:#f8fafc">225.7 MB</text>
-  <text class="muted" x="248.0" y="145">≈ 2.2 GB en 50M filas</text>
+  <text class="muted" x="248.0" y="145">≈ 2.2 GB at 50M rows</text>
   <text class="label" x="214" y="184" text-anchor="end">ClickHouse</text>
   <rect x="230" y="167" width="8.0" height="24" rx="5" fill="#f59e0b"/>
   <rect x="244.0" y="164" width="155" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
   <text class="val" x="248.0" y="179" style="fill:#f8fafc">265.7 MB</text>
-  <text class="muted" x="248.0" y="193">≈ 2.6 GB en 50M filas</text>
+  <text class="muted" x="248.0" y="193">≈ 2.6 GB at 50M rows</text>
   <text class="label" x="214" y="232" text-anchor="end">PostgreSQL + ParadeDB</text>
   <rect x="230" y="215" width="81.5" height="24" rx="5" fill="#8b5cf6"/>
   <rect x="317.5" y="212" width="155" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
   <text class="val" x="321.5" y="227" style="fill:#f8fafc">3.01 GB</text>
-  <text class="muted" x="321.5" y="241">≈ 30.1 GB en 50M filas</text>
+  <text class="muted" x="321.5" y="241">≈ 30.1 GB at 50M rows</text>
   <text class="label" x="214" y="280" text-anchor="end">OpenSearch 2.18</text>
   <rect x="230" y="263" width="95.6" height="24" rx="5" fill="#10b981"/>
   <rect x="331.6" y="260" width="155" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
   <text class="val" x="335.6" y="275" style="fill:#f8fafc">3.53 GB</text>
-  <text class="muted" x="335.6" y="289">≈ 35.3 GB en 50M filas</text>
+  <text class="muted" x="335.6" y="289">≈ 35.3 GB at 50M rows</text>
   <text class="label" x="214" y="328" text-anchor="end">PostgreSQL 17 (pg_trgm)</text>
   <rect x="230" y="311" width="141.9" height="24" rx="5" fill="#3b82f6"/>
   <rect x="377.9" y="308" width="155" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
   <text class="val" x="381.9" y="323" style="fill:#f8fafc">5.24 GB</text>
-  <text class="muted" x="381.9" y="337">≈ 52.4 GB en 50M filas</text>
+  <text class="muted" x="381.9" y="337">≈ 52.4 GB at 50M rows</text>
   <text class="label" x="214" y="376" text-anchor="end">Meilisearch 1.12</text>
   <rect x="230" y="359" width="520.0" height="24" rx="5" fill="#ec4899"/>
   <rect x="756.0" y="356" width="155" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
   <text class="val" x="760.0" y="371" style="fill:#f8fafc">19.22 GB</text>
-  <text class="muted" x="760.0" y="385">≈ 192.2 GB en 50M filas</text>
-  <text class="muted" x="32" y="427">DuckDB + Parquet (225.7 MB) y ClickHouse (265.7 MB) comprimen ~8–9x el CSV; Meilisearch 1.12 (19.22 GB) ocupa 87x más.</text>
+  <text class="muted" x="760.0" y="385">≈ 192.2 GB at 50M rows</text>
+  <text class="muted" x="32" y="427">DuckDB + Parquet (225.7 MB) &amp; ClickHouse (265.7 MB) compress the CSV ~8–9x; Meilisearch 1.12 (19.22 GB) takes 87x more space.</text>
 </svg>

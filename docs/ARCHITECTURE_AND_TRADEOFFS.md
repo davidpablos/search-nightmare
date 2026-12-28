@@ -1,172 +1,171 @@
-# Arquitectura, Funcionamiento Interno y Pros/Contras
+# Architecture, Engine Internals & Engineering Trade-Offs
 
-Este documento explica **cómo funciona cada pieza por dentro** en `search-nightmare`, junto con una comparativa honesta de **pros, contras y criterios de decisión** tanto para los **6 motores de almacenamiento** como para el **pipeline de ingesta y caché**.
+This guide explains **how each component works under the hood** in `search-nightmare`, along with an honest breakdown of **pros, cons, and selection criteria** for all **6 storage engines**, the **asynchronous ingestion pipeline**, and the **two-tier caching strategy**.
 
 ---
 
-## 1. Cómo funciona cada motor por dentro (Pros y Contras)
+## 1. Storage Engine Internals, Pros & Cons
 
-Todos los motores almacenan el mismo esquema (`id`, `analysis_id`, **8 columnas de texto filtrables** y **4 métricas numéricas**) y compiten bajo los mismos límites aislados (**6 GB RAM / 8 CPUs**).
+Every engine stores the exact same schema (`id`, `analysis_id`, **8 filterable text columns**, and **4 numeric metrics**) and competes in isolated Docker containers capped at **6 GB RAM / 8 CPUs**.
 
 ### 1.1. ClickHouse 24.12 (`MergeTree` + `LowCardinality` + `ngrambf_v1`)
-* **Cómo funciona por dentro:** Almacenamiento **columnar** en disco: cada columna se guarda por separado comprimida con `ZSTD(3)` y codificación por diccionario (`LowCardinality(String)`) para textos repetitivos (`brand`, `geo_target`, `campaign_tag`). Los datos se dividen en gránulos de 8.192 filas; los índices secundarios `ngrambf_v1` son filtros de Bloom de 3-gramas que permiten descartar bloques enteros sin leerlos cuando una subcadena no aparece. Al hacer `GROUP BY` o `AVG/SUM`, solo lee las columnas tocadas en vectorización SIMD.
+* **How it works under the hood:** **Columnar** disk layout where each column is stored independently with `ZSTD(3)` compression and dictionary encoding (`LowCardinality(String)`) for repetitive strings (`brand`, `geo_target`, `campaign_tag`). Rows are organized into 8,192-row granules; `ngrambf_v1` secondary skipping indexes build 3-gram Bloom filters per granule to skip entire blocks when a substring cannot exist. Aggregations (`COUNT`, `AVG`, `SUM`) read only the required columns using vectorized SIMD execution.
 * **Pros:**
-  * Compresión brutal (**265,7 MB** para 5M de filas; **20x menos** que PostgreSQL `pg_trgm` y **74x menos** que Meilisearch).
-  * Ingesta rapidísima (**922k filas/s**, carga + 8 índices en **12,7 s**).
-  * Escala de forma prácticamente lineal a decenas o cientos de millones de filas.
-  * Analítica (`COUNT`, `AVG`, `SUM`) nativa y ultrarrápida sin depender de cachés calientes.
-* **Contras:**
-  * No es una base de datos transaccional OLTP (actualizaciones/borrados fila a fila son costosos; está pensada para inserciones masivas y borrado por partición).
-  * Requiere mantener **una segunda base de datos** aparte de tu PostgreSQL transaccional (usuarios, permisos, pagos).
-  * En consultas de baja selectividad o paginación profunda (`OFFSET 5000`), es algo más lento que un B-Tree o BM25 en 5M de filas (~240–370 ms).
-* **Cuándo elegirlo:** Cuando el volumen histórico apunta a **20M–500M+ de filas**, la analítica pesa mucho o los costes de disco en la nube son críticos.
+  * Extraordinary compression (**265.7 MB** for 5M rows — **20x smaller** than PostgreSQL `pg_trgm` and **74x smaller** than Meilisearch).
+  * Blazing ingestion (**922k rows/s**, full load + 8 skipping indexes ready in **12.7 s**).
+  * Scales almost linearly into tens or hundreds of millions of rows.
+  * Native, consistently fast OLAP analytics without relying on warm query caches.
+* **Cons:**
+  * Not a transactional OLTP database (row-by-row `UPDATE`/`DELETE` is expensive; designed for bulk appends and partition drops).
+  * Requires operating a **second database** alongside your primary OLTP PostgreSQL (users, billing, permissions).
+  * On low-selectivity scans or deep `OFFSET 5000` pagination at 5M rows, trails B-Tree/BM25 engines (~240–370 ms).
+* **When to choose it:** When historical volume is heading toward **20M–500M+ rows**, analytics dominate, or cloud disk/backup costs matter.
 
 ---
 
 ### 1.2. PostgreSQL + ParadeDB (`pg_search` BM25 / Rust Tantivy)
-* **Cómo funciona por dentro:** Es **PostgreSQL estándar** con la extensión `pg_search`, que integra el motor de búsqueda **Tantivy** (escrito en Rust, arquitectura estilo Lucene) directamente dentro del motor de Postgres y con soporte transaccional MVCC. Crea un único índice invertido BM25 cubriendo las 8 columnas de texto + métricas. En nuestras consultas usa `col @@@ pdb.regex('.*valor.*')` para hacer coincidencia exacta de subcadenas incluso dentro de tokens con guiones bajos (`Q4_2026_SEM_Mobile`) o URLs.
+* **How it works under the hood:** Standard **PostgreSQL** extended with `pg_search`, embedding the Rust **Tantivy** search engine (Lucene-style inverted index) directly inside Postgres with full MVCC transactional consistency. Builds a single unified BM25 index across all 8 text columns + numeric fields. Our adapter uses `col @@@ pdb.regex('.*value.*')` for exact case-insensitive substring matching even across underscored campaign codes (`Q4_2026_SEM_Mobile`) and URLs.
 * **Pros:**
-  * **Una sola base de datos** y el mismo driver **JDBC de PostgreSQL** que ya conoces (cero sincronización entre sistemas, transacciones ACID reales).
-  * **Rey absoluto de la latencia interactiva a 5M de filas:** **27,5 ms** en 3 columnas, **47,0 ms** filtrando las **8 columnas a la vez** y **25,2 ms** en `COUNT(*)` exacto.
-  * Construye el índice **4,9x más rápido** (35,7 s vs 174 s) y ocupa **3,9x menos índice** (790 MB vs 3,07 GB) que 8 índices GIN `pg_trgm`.
-  * Combina búsqueda de texto + `JOIN`s + `AVG/SUM` en SQL estándar.
-* **Contras:**
-  * Los datos de la tabla siguen en formato orientado a filas de PostgreSQL (**3,01 GB** totales en disco a 5M filas, ~11x más que ClickHouse).
-  * Hay que cuidar la tokenización y el operador (`pdb.regex` vs `@@@` simple) para que códigos con `_` o URLs coincidan exactamente como `ILIKE '%...%'`.
-  * Extensión más joven que `pg_trgm` nativo (requiere imagen ParadeDB o instalar la extensión).
-* **Cuándo elegirlo:** La **mejor opción "todo en uno"** para equipos Java/Spring + PostgreSQL con volúmenes de entre **1M y ~30–50M de filas** donde la fluidez de la UI interactiva es prioritaria.
+  * **Single database** over the standard **PostgreSQL JDBC driver** (zero cross-DB sync pipelines, real ACID transactions).
+  * **Undisputed king of interactive query latency at 5M rows:** **27.5 ms** on 3 columns, **47.0 ms** filtering **all 8 columns at once**, and **25.2 ms** exact `COUNT(*)`.
+  * Builds its unified index **4.9x faster** (35.7 s vs 174 s) and takes **3.9x less index space** (790 MB vs 3.07 GB) than 8 `pg_trgm` GIN indexes.
+  * Combines text filtering, `JOIN`s, and `AVG`/`SUM` analytics in standard SQL.
+* **Cons:**
+  * Heap storage remains row-oriented PostgreSQL (**3.01 GB** total disk at 5M rows, ~11x larger than ClickHouse).
+  * Requires mindful tokenizer/operator choice (`pdb.regex` vs plain `@@@`) so underscored identifiers and URL substrings match identically to `ILIKE '%...%'`.
+  * Younger ecosystem than built-in `pg_trgm` (requires ParadeDB image or extension install).
+* **When to choose it:** The **best all-in-one choice** for Java/Spring + PostgreSQL teams between **1M and ~30–50M rows** where sub-50 ms interactive UI responsiveness is top priority.
 
 ---
 
-### 1.3. PostgreSQL 17 Puro (`pg_trgm` GIN + Particionamiento + `COPY`)
-* **Cómo funciona por dentro:** La extensión nativa `pg_trgm` trocea cada texto en trigramas (bloques de 3 letras, ej. `"madrid"` → `"  m"`, `" ma"`, `"mad"`, `"adr"`, `"dri"`, `"rid"`, `"id "`) y los guarda en 8 índices invertidos **GIN**. Cuando ejecutas `WHERE col1 ILIKE '%a%' AND col2 ILIKE '%b%'`, Postgres intersecta los *bitmaps* de cada índice GIN (`BitmapAnd`) y luego va al *heap* a verificar las filas candidatas. Además, particionamos por `analysis_id`, cargamos con `COPY` nativo, construimos 4 índices GIN en paralelo y añadimos un B-Tree `(search_volume DESC, id DESC)` para consultas Top-N.
+### 1.3. Vanilla PostgreSQL 17 (`pg_trgm` GIN + Partitioning + `COPY`)
+* **How it works under the hood:** The built-in `pg_trgm` extension splits text into 3-character trigrams (e.g., `"madrid"` → `"  m"`, `" ma"`, `"mad"`, `"adr"`, `"dri"`, `"rid"`, `"id "`) stored in 8 **GIN** inverted indexes. Multi-column `ILIKE` predicates intersect GIN bitmaps (`BitmapAnd`) and recheck candidate rows in the heap. Our adapter partitions by `analysis_id`, bulk-loads via native `COPY`, builds 4 GIN indexes concurrently across connections, and adds a composite `(search_volume DESC, id DESC)` B-Tree for Top-N queries.
 * **Pros:**
-  * **Cero dependencias externas ni extensiones de terceros:** viene de serie en cualquier PostgreSQL gestionado (RDS, Cloud SQL, Supabase, Neon).
-  * Excelente en consultas Top-N de baja selectividad (`Q5 = 14,3 ms`, `Q6 = 27,9 ms`, `Q9 = 41,2 ms`) gracias al índice B-Tree de ordenación.
-  * Consumo de RAM muy contenido (**2,45 GB** a 5M filas).
-* **Contras:**
-  * **Construcción de índices lenta:** **174 segundos** (casi 3 minutos) para crear los 8 GIN en 5M de filas (y si insertas con los índices ya creados, la escritura se desploma).
-  * **Explosión de tamaño de índices:** **3,07 GB solo en índices** (total **5,37 GB** para un CSV de 2,03 GB).
-  * **Conteos amplios lentos:** `COUNT(*)` sobre 98k filas tarda **520 ms** (874 ms en frío) porque Postgres debe comprobar la visibilidad MVCC de cada fila en el *heap*.
-  * **Punto ciego en <3 caracteres:** términos de 1–2 letras (`%ma%`) no aprovechan los trigramas.
-* **Cuándo elegirlo:** Si estás limitado a un PostgreSQL gestionado estándar sin poder instalar ParadeDB ni añadir otro motor, y tus tablas/particiones activas no superan los ~2–5M de filas.
+  * **Zero third-party dependencies:** available out of the box on every managed Postgres (AWS RDS, Cloud SQL, Supabase, Neon).
+  * Super fast on low-selectivity Top-N sorted queries (`Q5 = 14.3 ms`, `Q6 = 27.9 ms`, `Q9 = 41.2 ms`) thanks to the composite sort B-Tree.
+  * Modest memory footprint (**2.45 GB** peak RAM at 5M rows).
+* **Cons:**
+  * **Slow index creation:** **174 seconds** (~3 minutes) to build 8 GIN indexes on 5M rows (and inserting rows with indexes already attached severely throttles write speed).
+  * **Large index overhead:** **3.07 GB in indexes alone** (**5.37 GB** total disk for a 2.03 GB CSV).
+  * **Heavy broad counts:** `COUNT(*)` over ~99k matches takes **520 ms** (874 ms cold) due to MVCC heap visibility checks.
+  * **Blind spot under 3 characters:** 1–2 char substrings (`%ma%`) cannot leverage 3-gram indexes.
+* **When to choose it:** When constrained to vanilla managed Postgres where installing ParadeDB or adding ClickHouse is off the table, and active partitions stay under ~2–5M rows.
 
 ---
 
-### 1.4. DuckDB + Parquet (Embebido en JVM vía JDBC)
-* **Cómo funciona por dentro:** No hay ningún servidor corriendo. DuckDB corre **dentro del propio proceso Java** leyendo directamente un fichero columnar `.parquet` comprimido con `ZSTD`. Al ejecutar `SELECT ... FROM read_parquet(...)`, lanza un motor vectorizado multihilo (8 hilos) que descomprime solo las columnas necesarias al vuelo y aprovecha estadísticas *min/max* por *row group*.
+### 1.4. DuckDB + Parquet (Embedded in JVM via JDBC)
+* **How it works under the hood:** Zero external server. DuckDB runs **inside the JVM process** querying a `ZSTD`-compressed `.parquet` file directly. `SELECT ... FROM read_parquet(...)` spins up an 8-thread vectorized execution engine that decompresses only referenced columns on the fly and prunes row groups via min/max zone maps.
 * **Pros:**
-  * **Infraestructura cero:** no hay contenedores, ni backups de BD, ni conexiones de red; el dataset completo de 5M de filas es un único archivo de **225,7 MB**.
-  * **Velocidad de generación/carga imbatible:** **6,85 s** de CSV a Parquet ZSTD, **0 s** de indexación.
-  * Perfecto para arquitectura **S3/R2 + Parquet por proyecto**: cada cliente/estudio es un archivo aislado.
-* **Contras:**
-  * Sin índices invertidos de texto: cada `ILIKE '%...%'` escanea la columna completa en paralelo (~300–590 ms a 5M de filas; a 50M filas ya se iría a varios segundos).
-  * Consume RAM dentro de tu propia JVM/proceso (**5,59 GB RSS** en pico a 5M filas).
-  * Pensado para lectura analítica / reemplazo de archivos, no para escrituras concurrentes de muchos usuarios a la vez.
-* **Cuándo elegirlo:** Cuando cada análisis de marketing es independiente (1–3M de filas por estudio) y quieres **coste de infraestructura casi cero** almacenando los estudios en Object Storage (S3/R2).
+  * **Zero infrastructure:** no database containers, no network hops, no DB backups — all 5M rows fit in a single **225.7 MB** file.
+  * **Fastest data readiness:** **6.85 s** from CSV to ZSTD Parquet, **0 s** index build.
+  * Natural fit for **S3/R2 + Parquet per study** architectures where each client/analysis is an isolated file.
+* **Cons:**
+  * No inverted text indexes: every `ILIKE '%...%'` scans the column in parallel (~300–590 ms at 5M rows; multi-second at 50M rows).
+  * Consumes RAM inside your own application process (**5.59 GB RSS** peak at 5M rows).
+  * Designed for analytical reads and atomic file replacement, not concurrent multi-user row writes.
+* **When to choose it:** When each marketing study is isolated (<3M rows per file) and you want **near-zero infrastructure cost** backed by Object Storage.
 
 ---
 
-### 1.5. OpenSearch 2.18 (Índice Invertido con campos `wildcard`)
-* **Cómo funciona por dentro:** Basado en Apache Lucene. Mapeamos las 8 columnas con el tipo especializado `wildcard`, que construye internamente un índice invertido de trigramas optimizado para consultas `*subcadena*` (`case_insensitive: true`), verificando después los candidatos con un autómata de estados finitos. También dispone de una *Shard Request Cache* muy agresiva para consultas `size: 0` (conteos y agregaciones repetidas).
+### 1.5. OpenSearch 2.18 (Inverted Index with `wildcard` Fields)
+* **How it works under the hood:** Powered by Apache Lucene. All 8 text columns use the specialized `wildcard` field type, which builds an internal 3-gram inverted index designed for `*substring*` queries (`case_insensitive: true`), followed by finite-automaton verification on candidate documents. Also includes an aggressive Shard Request Cache for `size: 0` count/aggregation queries.
 * **Pros:**
-  * Muy fuerte cuando filtras **muchas columnas a la vez** (`Q4` con las 8 columnas: **79,0 ms** a 5M filas) porque la intersección de listas de Lucene reduce enseguida el conjunto candidato.
-  * Agregaciones y conteos repetidos en caliente prácticamente instantáneos (**4–6 ms** gracias a su caché interna).
-  * Ecosistema maduro para escalado horizontal en clúster (sharding distribuido) y búsqueda *full-text* avanzada (sinónimos, *fuzziness*, *scoring*).
-* **Contras:**
-  * **Ingesta lenta:** **238 segundos** (~4 min) para 5M de documentos (`21k docs/s`).
-  * **Alto consumo de RAM:** **5,09 GB** (JVM heap + page cache de Lucene).
-  * **Latencia muy alta en `wildcard` amplios ordenados y en frío:** `Q1/Q2 > 2,2 s`, `Q8` en frío **13,9 s** (el autómata tiene que verificar cientos de miles de candidatos).
-  * Requiere mantener una infraestructura pesada y sincronizarla con tu BD principal.
-* **Cuándo elegirlo:** Si ya operas un clúster OpenSearch/Elasticsearch corporativo y necesitas búsqueda *full-text* avanzada, *scoring* por relevancia o escalado multi-nodo horizontal, usando analizadores `ngram`/tokenizados en lugar de `wildcard` puros para campos muy consultados.
+  * Strong on heavy multi-column intersections (`Q4` all 8 columns: **79.0 ms** at 5M rows) as Lucene quickly narrows posting lists.
+  * Sub-10 ms warm repeated counts/aggregations (**4–6 ms** via shard request cache).
+  * Mature horizontal sharding and full-text relevance features (synonyms, fuzziness, BM25 scoring).
+* **Cons:**
+  * **Slow bulk ingestion:** **238 seconds** (~4 min) to index 5M docs (`21k docs/s`).
+  * **High RAM footprint:** **5.09 GB** (JVM heap + Lucene page cache).
+  * **Severe latency on broad sorted wildcards & cold aggregations:** `Q1/Q2 > 2.2 s`, cold `Q8` **13.9 s** as automaton checks run across hundreds of thousands of candidates.
+  * Heavy operational footprint + dual-write synchronization with your relational DB.
+* **When to choose it:** When you already operate an OpenSearch/Elasticsearch cluster and need advanced full-text relevance or multi-node horizontal scaling (using tokenized/ngram analyzers instead of raw `wildcard` on hot fields).
 
 ---
 
 ### 1.6. Meilisearch 1.12 (LMDB + `containsFilter`)
-* **Cómo funciona por dentro:** Motor escrito en Rust pensado para experiencia *search-as-you-type* (<50 ms con tolerancia a erratas). Usa **LMDB** (ficheros mapeados en memoria) precalculando estructuras extensas de prefijos y filtros. Habilitamos `containsFilter: true` para poder filtrar simultáneamente con `CONTAINS` sobre las 8 columnas.
+* **How it works under the hood:** Written in Rust for sub-50 ms typo-tolerant *search-as-you-type*. Uses **LMDB** memory-mapped files precomputing rich prefix/filter structures. We enabled `containsFilter: true` so `CONTAINS` works across all 8 text columns simultaneously.
 * **Pros:**
-  * Latencias fulgurantes en búsquedas puntuales (`Q1 = 11,3 ms`, `Q6 = 4,3 ms`, `Q9 = 49,2 ms`) y gran experiencia de usuario en buscadores de catálogo.
-  * API HTTP muy sencilla de integrar.
-* **Contras (confirmados empíricamente a 5M filas):**
-  * **Explosión extrema de disco:** **19,22 GB (19.678 MB)** para un CSV de 2,03 GB (**87x más que DuckDB**, **74x más que ClickHouse**). Proyectado a 50M filas rondaría los **~192 GB** de disco/LMDB.
-  * **Indexación más lenta del coliseo:** **339 segundos** (5m 39s) y necesitó subir `ulimit nofile` a `65536` para no fallar con `too_many_open_files`.
-  * **Sin agregaciones analíticas (`AVG`/`SUM`):** Q8 no está soportada nativamente.
-  * **Conteos recortados:** limita los totales exactos a `maxTotalHits` (`20.000+` en vez de `98.857`).
-* **Cuándo elegirlo:** Para buscadores instantáneos de e-commerce, documentación o catálogos SaaS de **<1M de documentos** donde buscas relevancia + tolerancia a erratas, **no** para tablas analíticas de millones de filas con 8 filtros `LIKE` y métricas `AVG/SUM`.
+  * Blazing fast on focused single-column lookups (`Q1 = 11.3 ms`, `Q6 = 4.3 ms`, `Q9 = 49.2 ms`).
+  * Clean, developer-friendly HTTP API.
+* **Cons (empirically confirmed at 5M rows):**
+  * **Extreme disk bloat:** **19.22 GB (19,678 MB)** for a 2.03 GB CSV (**87x larger than DuckDB**, **74x larger than ClickHouse**). Projected to ~**192 GB** at 50M rows.
+  * **Slowest indexing in the arena:** **339 seconds** (5m 39s) and required raising `ulimit nofile` to `65536` to avoid `too_many_open_files`.
+  * **No SQL-style aggregations (`AVG`/`SUM`):** Q8 is unsupported natively.
+  * **Capped total hit counts:** truncates exact counts at `maxTotalHits` (`20,000+` vs `98,857`).
+* **When to choose it:** Instant catalog/docs/SaaS search under **~1M documents** where typo tolerance matters — **not** multi-million-row analytical tables with 8 substring filters and `AVG`/`SUM` metrics.
 
 ---
 
-## 2. Arquitectura de Ingesta y Caché: Decisiones, Pros y Contras
+## 2. Ingestion Pipeline & Caching Decisions (Pros & Cons)
 
-### 2.1. Flujo completo de ingesta paso a paso
+### 2.1. End-to-End Ingestion Sequence
 
 ```mermaid
 sequenceDiagram
-    actor User as Analista (Frontend)
-    participant API as Backend Java 21
-    participant Cache as Caché L1 Caffeine + L2 Valkey (30d)
-    participant RMQ as RabbitMQ (Queue + DLQ)
+    actor User as Analyst (Frontend)
+    participant API as Java 21 Backend
+    participant Cache as L1 Caffeine + L2 Valkey (30d TTL)
+    participant RMQ as RabbitMQ 4 (Queue + DLQ)
     participant Worker as Workers (Virtual Threads)
     participant Ads as Mock Google Ads API
-    participant DB as Motor Destino (COPY / Bulk)
+    participant DB as Target Engine (COPY / Bulk)
 
-    User->>API: POST /api/ingestion/jobs (lista seeds + config)
-    User-->>API: GET /events (suscripción SSE en vivo)
-    API->>API: Normaliza y deduplica seeds de entrada
-    API->>Cache: Consulta seeds cacheadas (TTL 30 días)
-    Cache-->>API: Devuelve hits (0 llamadas a la API externa)
-    API->>RMQ: Publica seeds restantes en lotes ≤100 msgs
-    loop Por cada lote (concurrencia N Virtual Threads)
-        Worker->>RMQ: Consume mensaje (manual ACK)
-        Worker->>Worker: Adquiere token (TokenBucketRateLimiter)
+    User->>API: POST /api/ingestion/jobs (seeds + settings)
+    User-->>API: GET /events (live SSE subscription)
+    API->>API: Normalize & deduplicate input seeds
+    API->>Cache: Check cached seed expansions (30-day TTL)
+    Cache-->>API: Return cache hits (0 external API calls)
+    API->>RMQ: Publish remaining seeds in ≤100-seed batches
+    loop Per batch (N concurrent Virtual Threads)
+        Worker->>RMQ: Consume message (manual ACK)
+        Worker->>Worker: Acquire permit (TokenBucketRateLimiter)
         Worker->>Ads: POST /keywords:generate (≤100 seeds)
         alt HTTP 429 / 503
-            Worker->>Worker: Exponential Backoff + Jitter (hasta 5 intentos)
-            Note over Worker,RMQ: Si agota reintentos -> NACK -> ingestion.dlq
+            Worker->>Worker: Exponential Backoff + Jitter (up to 5 tries)
+            Note over Worker,RMQ: Exhausted retries -> NACK -> ingestion.dlq
         else HTTP 200
-            Worker->>Cache: Guarda expansión por seed (30d)
-            Worker->>Worker: Acumula en Micro-Batch Buffer (15.000 filas)
+            Worker->>Cache: Store expansion per seed (30d TTL)
+            Worker->>Worker: Append to Micro-Batch Buffer (15,000 rows)
             Worker->>RMQ: basicAck
         end
     end
-    Worker->>DB: Bulk Flush nativo (COPY / HTTP CSV / _bulk)
-    API->>DB: Construcción diferida de índices (opcional)
-    API-->>User: SSE status=COMPLETED + métricas finales
+    Worker->>DB: Native Bulk Flush (COPY / HTTP CSV / _bulk)
+    API->>DB: Deferred index creation (optional)
+    API-->>User: SSE status=COMPLETED + final telemetry
 ```
 
-### 2.2. ¿Por qué RabbitMQ y qué alternativas existen?
+### 2.2. Why RabbitMQ? Queue & Orchestration Trade-Offs
 
-| Tecnología | Pros | Contras | Cuándo usarla en este problema |
+| Technology | Pros | Cons | Best Fit for This Workload |
 | :--- | :--- | :--- | :--- |
-| **RabbitMQ 4 (elegido aquí)** | Ligero (~150 MB RAM), perfecto para *work queues* con ACK por lote, `prefetch` y Dead Letter Queue nativa. Evolución directa de la app original. | No gestiona pausas de días ni estado complejo de workflows por sí solo (tienes que llevar el progreso en tu app/BD). | Cuando los jobs duran minutos/pocas horas y quieres desacoplar lotes de 100 palabras con reintentos y DLQ sin sobrecargar infraestructura. |
-| **Temporal** | Ejecución durable: si agotas la cuota diaria de Google Ads a mitad de 50M palabras, puede dormir hasta mañana y reanudar exactamente en el lote #4.321. | Añade más infraestructura (servidor Temporal + su propia BD + curva de aprendizaje). | **Mejor opción en producción enterprise** para jobs largos (horas/días) con cuotas diarias estrictas y múltiples pasos dependientes. |
-| **Kafka / Redpanda** | Throughput extremo, *replay* de eventos y *fan-out* a múltiples consumidores independientes a distinto ritmo. | Overkill para colas simples de tareas con ACK individual; gestión de DLQ y reintentos con backoff más verbosa. | Solo si necesitas un *event log* persistente consumido por varios microservicios distintos (analítica, ML, facturación). |
-| **Valkey / Redis Streams** | Reutilizas la misma instancia de Valkey que ya usas para la caché L2 (menos contenedores). | Garantías de durabilidad y gestión de DLQ menos cómodas que RabbitMQ o Temporal. | Equipos muy pequeños que priorizan minimizar al máximo el número de piezas de infraestructura. |
+| **RabbitMQ 4 (used here)** | Lightweight (~150 MB RAM), ideal for work queues with per-batch ACK, `prefetch`, and native Dead Letter Queues. Direct modern evolution of the original architecture. | Does not natively manage multi-day pauses or durable workflow state (app tracks job state). | Jobs lasting minutes to a few hours needing clean ≤100-seed batch decoupling, retries, and DLQ with minimal ops overhead. |
+| **Temporal** | Durable execution: if daily Google Ads quota runs out mid-job on 50M keywords, workflows sleep until quota resets and resume at exact batch #4,321. | Extra infrastructure (Temporal server + backing DB + steeper learning curve). | **Top enterprise production pick** for long-running (multi-hour/multi-day) workflows with strict daily quotas and multi-step orchestration. |
+| **Kafka / Redpanda** | Extreme throughput, event replay, and independent multi-consumer fan-out at different paces. | Overkill for simple task queues with individual ACK/DLQ semantics. | Only if you need a persistent event log consumed independently by multiple downstream services (analytics, ML, billing). |
+| **Valkey / Redis Streams** | Reuses the exact same Valkey instance already serving L2 cache (fewer containers). | Less ergonomic DLQ and durability guarantees than RabbitMQ or Temporal. | Tiny teams optimizing for the smallest possible infrastructure footprint. |
 
-### 2.3. Estrategia de Caché en 2 Niveles (L1 Caffeine + L2 Valkey)
+### 2.3. Two-Tier Caching Strategy (L1 Caffeine + L2 Valkey)
 
-1. **Caché de Deduplicación de Seeds (TTL 30 días):**
-   * *Por qué:* Los volúmenes mensuales de Google Ads Keyword Planner se refrescan aproximadamente una vez al mes.
-   * *Cómo funciona:* Primero consulta **L1 (Caffeine en RAM JVM)** en nanosegundos; si no está, consulta **L2 (Valkey/Redis)** compartido entre todos los workers y persistente entre reinicios. Si Valkey está apagado, degrada automáticamente a L1 sin romper la app.
-   * *Impacto real:* En nuestra prueba en vivo, una segunda ingesta con las mismas 251 *seeds* pasó de **7 llamadas API (1 con retry 429)** a **0 llamadas API** (100% cache hit).
-2. **Caché de Consultas del Explorer (TTL 60 segundos, opcional):**
-   * *Por qué:* Cuando varios analistas filtran la misma vista o refrescan la página, evitar recomputar `COUNT(*)` y agregaciones sobre millones de filas ahorra muchísima CPU.
-   * *Cómo funciona:* Clave SHA-256 de `(engineId + SearchFilter)` en L1 Caffeine + L2 Valkey. En la UI se activa/desactiva con el checkbox **Query Cache (60s)** (pasando de ~190 ms a **0,37 ms**). **Los benchmarks siempre la omiten** para medir el rendimiento real del motor.
+1. **Seed Deduplication Cache (30-Day TTL):**
+   * *Why:* Google Ads Keyword Planner monthly search volume updates roughly once per month.
+   * *How:* Checks **L1 (in-JVM Caffeine)** in nanoseconds; on miss checks **L2 (Valkey/Redis)** shared across worker replicas and surviving restarts. Automatically degrades to L1-only if Valkey is stopped.
+   * *Measured impact:* Re-running an ingestion job with 251 identical seeds dropped external API calls from **7 calls (with 1 HTTP 429 retry)** down to **0 API calls** (100% cache hit).
+2. **Explorer Query Result Cache (60-Second TTL, Opt-In):**
+   * *Why:* Prevents repeated `COUNT(*)` and analytical scans when analysts tweak sorting/pagination or share dashboards.
+   * *How:* Keys on SHA-256 of `(engineId + SearchFilter)` across L1 Caffeine + L2 Valkey. Toggleable live in the Explorer UI (**Query Cache 60s** — verified `190 ms → 0.37 ms`). **Always bypassed during benchmarks** so raw engine latencies are measured honestly.
 
 ---
 
-## 3. Cómo funciona la aplicación (Guía de uso)
+## 3. How to Use the Application
 
-1. **Pestaña `Benchmark Colosseum`:**
-   * **Vista Negocio:** pensada para perfiles no técnicos o presentaciones (Radar 0–100, semáforo ejecutivo con percepción UX `<100ms Instantáneo` y **simulador interactivo de escala** de 2M a 100M de filas).
-   * **Vista Técnica:** gráficas de carga vs. indexado, disco vs. RAM, latencias Q1–Q9 con selector **Warm p50 / Warm p95 / Cold** y escala **Lineal / Log**, más matriz *heatmap* con verificación exacta de conteos.
-   * Selector superior para alternar entre los runs guardados (`colosseum-5m` vs `colosseum-2m`).
-2. **Pestaña `8-Col Explorer`:**
-   * Selecciona cualquiera de los motores activos en la barra superior.
-   * Escribe en cualquiera de los **8 filtros de texto** (debounced a 240 ms con cancelación `AbortController`) o pulsa uno de los presets *Nightmare*.
-   * Pulsa **Race All Online Engines** para lanzar ese filtro en paralelo contra todos los motores encendidos y ver el podio en directo.
-   * Activa **View SQL** + **EXPLAIN plan** para ver la consulta nativa y el plan de ejecución real de cada motor.
-   * Pulsa **Stream CSV** para descargar hasta 100.000 filas filtradas sin saturar la memoria del servidor.
-3. **Pestaña `Ingestion Studio`:**
-   * Configura *seeds*, variantes por *seed*, tamaño de lote (≤100), concurrencia de Virtual Threads, latencia simulada y `%` de errores `HTTP 429`.
-   * Elige uno o varios motores destino (*fan-out*) y observa el progreso, throughput (`rows/s`), reintentos `429`, DLQ y ahorro de caché en vivo vía SSE.
+1. **`Benchmark Colosseum` Tab:**
+   * **Executive View:** built for non-technical stakeholders (0–100 Radar chart, traffic-light scorecard with UX perception zones `<100ms Instant`, plain-language recommendations, and an **Interactive Scale Projector** sliding from 2M to 100M rows).
+   * **Technical View:** bulk load vs. index build stacked bars, disk vs. peak RAM, Q1–Q9 latency bars with **Warm p50 / Warm p95 / Cold** and **Linear / Log** toggles, plus the full match-verified heatmap.
+   * Use the run selector dropdown to switch between `colosseum-5m` and `colosseum-2m`.
+2. **`8-Col Explorer` Tab:**
+   * Switch live between any online engine in the top bar.
+   * Type into any of the **8 text column filters** (240 ms debounce + `AbortController`) or click a *Nightmare* preset.
+   * Click **Race All Online Engines** to execute your exact filter in parallel across all running engines.
+   * Toggle **View SQL** + **EXPLAIN plan** to inspect native queries and execution plans, or click **Stream CSV** to download up to 100,000 filtered rows in streaming mode.
+3. **`Ingestion Studio` Tab:**
+   * Configure seeds, variants per seed, batch size (≤100), Virtual Thread concurrency, simulated latency, and `429` error percentage.
+   * Select one or more target engines (*fan-out*) and watch live SSE progress, throughput (`rows/s`), `429` backoff retries, DLQ, and 30-day cache savings.

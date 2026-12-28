@@ -1,47 +1,47 @@
 # Search Nightmare — Backend (`backend/`)
 
-Backend independiente en **Java 21 + Spring Boot 3.4** que implementa:
+Independent **Java 21 + Spring Boot 3.4** backend module implementing:
 
-1. **Generador combinatorio realista** de datos de marketing con distribución Zipfiana (8 columnas de texto + 4 métricas numéricas).
-2. **Mock Google Ads Keyword Planner API** (`/mock-ads-api/v1/keywords:generate`) con límite real de 100 *seeds*/petición, latencia configurable e inyección de errores `429 Too Many Requests`.
-3. **Pipeline de ingesta asíncrono de nivel producción**:
-   - Deduplicación de entrada + **caché de 2 niveles (L1 Caffeine + L2 Valkey/Redis, TTL 30 días)** para evitar llamadas repetidas a la API.
-   - Troceado en lotes (≤100 seeds/msg) publicados en **RabbitMQ 4** con cola principal (`ingestion.batches.queue`) y **Dead Letter Queue** (`ingestion.dlq`).
-   - Pool de workers sobre **Java 21 Virtual Threads** con **Token Bucket Rate Limiter** y **Exponential Backoff + Jitter** ante respuestas `429`/`503`.
-   - **Micro-batching en memoria** (flushes de 15.000 filas) hacia la ruta de carga masiva nativa de cada motor (`COPY`, HTTP CSV streaming, `_bulk` NDJSON).
-   - Telemetría en tiempo real vía **Server-Sent Events (SSE)**.
-4. **SPI unificado (`SearchEngineAdapter`)** con 6 motores de almacenamiento intercambiables:
-   - `PostgresTrgmAdapter` — PostgreSQL 17, particionamiento `LIST (analysis_id)`, `CopyManager`, construcción paralela de 8 índices `GIN (gin_trgm_ops)`.
-   - `ParadeDbAdapter` — PostgreSQL + `pg_search` (índice BM25 en Rust/Tantivy).
-   - `ClickHouseAdapter` — ClickHouse `MergeTree` con `LowCardinality(String)`, `ZSTD(3)` e índices `ngrambf_v1`.
-   - `OpenSearchAdapter` — OpenSearch 2.18 con campos `wildcard` (trigramas internos case-insensitive) + agregaciones en un solo viaje.
-   - `MeilisearchAdapter` — Meilisearch 1.12 con `containsFilter` habilitado para filtrado simultáneo en las 8 columnas.
-   - `DuckDbParquetAdapter` — DuckDB embebido vía JDBC leyendo Parquet comprimido con ZSTD (sin servidor externo).
-5. **Harness de benchmarks reproducible** con modo CLI (`--benchmark`, `--generate-dataset`) y generación automática de JSON + reporte Markdown.
+1. **Deterministic Zipfian Marketing Dataset Generator** simulating combinatorial Google Ads Keyword Planner expansions across **8 text columns + 4 numeric metrics**.
+2. **Mock Google Ads Keyword Planner API** (`/mock-ads-api/v1/keywords:generate`) enforcing the real 100-seed batch ceiling with configurable latency and simulated `429 Too Many Requests` errors.
+3. **Production-Grade Asynchronous Ingestion Pipeline**:
+   - Input deduplication + **two-tier cache (L1 Caffeine + L2 Valkey/Redis, 30-day TTL)** to avoid redundant external API calls.
+   - Fixed-size batch splitting (≤100 seeds/msg) published to **RabbitMQ 4** (`ingestion.batches.queue`) with a **Dead Letter Queue** (`ingestion.dlq`).
+   - **Java 21 Virtual Thread** worker pool with a **Token Bucket Rate Limiter** and **Exponential Backoff + Jitter** on `429`/`503` responses.
+   - **In-memory micro-batching** (15,000-row flushes) into each engine's fastest native bulk ingestion API (`COPY`, HTTP CSV streaming, `_bulk` NDJSON).
+   - Real-time telemetry pushed via **Server-Sent Events (SSE)**.
+4. **Unified Storage SPI (`SearchEngineAdapter`)** implemented by 6 competing engines:
+   - `PostgresTrgmAdapter` — PostgreSQL 17, `LIST (analysis_id)` partitioning, `CopyManager`, parallel creation of 8 `GIN (gin_trgm_ops)` indexes.
+   - `ParadeDbAdapter` — PostgreSQL + `pg_search` (Rust Tantivy BM25 index + `pdb.regex` substring matching).
+   - `ClickHouseAdapter` — ClickHouse `MergeTree` with `LowCardinality(String)`, `ZSTD(3)` compression, and 8 `ngrambf_v1` skipping indexes.
+   - `OpenSearchAdapter` — OpenSearch 2.18 using `wildcard` fields (internal case-insensitive trigram index) + single-round-trip aggregations.
+   - `MeilisearchAdapter` — Meilisearch 1.12 with `containsFilter` enabled across all 8 text columns.
+   - `DuckDbParquetAdapter` — Embedded DuckDB via JDBC querying ZSTD-compressed Parquet directly inside the JVM (zero external server).
+5. **Reproducible Benchmark Harness** with headless CLI modes (`--benchmark`, `--generate-dataset`) and automatic JSON + Markdown report generation.
 
 ---
 
-## Estructura de paquetes
+## Package Structure
 
 ```text
 backend/src/main/java/com/searchnightmare/
-├── SearchNightmareApplication.java   # Punto de entrada Web + CLI (--benchmark / --generate-dataset)
+├── SearchNightmareApplication.java   # Web + headless CLI entrypoint (--benchmark / --generate-dataset)
 ├── config/
-│   └── NightmareProperties.java      # Configuración tipada (@ConfigurationProperties)
+│   └── NightmareProperties.java      # Typed configuration (@ConfigurationProperties)
 ├── domain/
-│   ├── EngineType.java               # Catálogo de los 6 motores y sus metadatos
-│   ├── KeywordRecord.java            # Record inmutable (14 campos) + serializador CSV
-│   ├── SearchFilter.java             # Filtro de 8 columnas + ordenación whitelisted segura
-│   └── SearchResult.java             # Filas, conteo exacto/estimado, agregados, SQL y EXPLAIN
+│   ├── EngineType.java               # Metadata catalog for the 6 engines
+│   ├── KeywordRecord.java            # Immutable 14-field record + RFC-4180 CSV serializer
+│   ├── SearchFilter.java             # 8-column filter + whitelisted sort protection
+│   └── SearchResult.java             # Rows, exact/estimated count, aggregates, SQL & EXPLAIN
 ├── generator/
-│   └── MarketingDatasetGenerator.java # Combinador determinista (SplittableRandom + Zipf)
+│   └── MarketingDatasetGenerator.java # Deterministic Zipfian combinator (SplittableRandom)
 ├── mockapi/
-│   └── MockGoogleAdsController.java  # Simulador Google Ads API (máx. 100 seeds, latencia, 429)
+│   └── MockGoogleAdsController.java  # Simulated Google Ads API (max 100 seeds, latency, 429s)
 ├── engine/
-│   ├── SearchEngineAdapter.java      # Contrato SPI común para los 6 motores
-│   ├── EngineRegistry.java           # Registro dinámico y healthcheck en vivo
-│   ├── QueryResultCache.java         # Caché L1/L2 (TTL 60s) para consultas interactivas del Explorer
-│   ├── CsvRecordReader.java          # Parser RFC-4180 en streaming
+│   ├── SearchEngineAdapter.java      # Unified SPI contract for all 6 engines
+│   ├── EngineRegistry.java           # Dynamic registry & live health checks
+│   ├── QueryResultCache.java         # Two-tier L1/L2 cache (60s TTL) for interactive Explorer queries
+│   ├── CsvRecordReader.java          # Streaming RFC-4180 CSV reader
 │   ├── PostgresTrgmAdapter.java
 │   ├── ParadeDbAdapter.java
 │   ├── ClickHouseAdapter.java
@@ -49,74 +49,75 @@ backend/src/main/java/com/searchnightmare/
 │   ├── MeilisearchAdapter.java
 │   └── DuckDbParquetAdapter.java
 ├── ingestion/
-│   ├── RabbitIngestionConfig.java    # Exchanges, queues y DLQ de RabbitMQ
-│   ├── SeedDeduplicationCache.java   # Caché distribuida L1 Caffeine + L2 Valkey (30 días)
-│   ├── TokenBucketRateLimiter.java   # Control global de QPS hacia la API externa
-│   ├── IngestionModels.java          # DTOs de jobs y snapshots SSE
-│   └── IngestionPipelineService.java # Orquestador RabbitMQ + Virtual Threads + Bulk Flusher
+│   ├── RabbitIngestionConfig.java    # RabbitMQ exchanges, main queue & DLQ bindings
+│   ├── SeedDeduplicationCache.java   # Distributed L1 Caffeine + L2 Valkey cache (30-day TTL)
+│   ├── TokenBucketRateLimiter.java   # Global QPS quota control toward the external API
+│   ├── IngestionModels.java          # Job request & live SSE snapshot DTOs
+│   └── IngestionPipelineService.java # RabbitMQ + Virtual Threads + Micro-Batch Flusher orchestrator
 ├── benchmark/
-│   ├── BenchmarkModels.java          # Esquema JSON de resultados
-│   ├── BenchmarkQueryCatalog.java    # Catálogo de las 9 consultas Q1–Q9
-│   ├── DockerStatsMonitor.java       # Muestreador de pico de RAM (docker stats / VmRSS)
-│   └── BenchmarkRunnerService.java   # Ejecución, percentiles (p50/p95) y generador Markdown
+│   ├── BenchmarkModels.java          # Structured JSON result schema
+│   ├── BenchmarkQueryCatalog.java    # Canonical Q1–Q9 benchmark query catalog
+│   ├── DockerStatsMonitor.java       # Background peak RAM sampler (docker stats / VmRSS)
+│   └── BenchmarkRunnerService.java   # Execution, p50/p95 stats & Markdown report writer
 └── web/
-    ├── WebCorsConfig.java            # CORS para el módulo frontend independiente
-    ├── SearchController.java         # /api/engines, /api/search/{engine}, /race, /export CSV
-    ├── IngestionController.java      # /api/ingestion/jobs, SSE /events, gestión de caché
+    ├── WebCorsConfig.java            # CORS configuration for the independent frontend module
+    ├── SearchController.java         # /api/engines, /api/search/{engine}, /race, streaming /export CSV
+    ├── IngestionController.java      # /api/ingestion/jobs, SSE /events, cache control
     └── BenchmarkController.java      # /api/benchmarks/latest, /runs, /run
 ```
 
 ---
 
-## Ejecución y Tests
+## Running & Testing
 
-No necesitas tener Maven instalado globalmente; el módulo incluye **Maven Wrapper (`./mvnw`)**:
+No global Maven installation is required — the module bundles the official **Maven Wrapper (`./mvnw`)**:
 
 ```bash
 cd backend
 
-# Ejecutar tests unitarios y de integración (generador, DuckDB 9 queries, pipeline con 429 + caché)
+# Run unit & integration tests (generator, DuckDB all 9 queries, full pipeline with 429 retries + cache hit)
 ./mvnw test
 
-# Arrancar servidor HTTP en :8080 (requiere Java 21)
+# Start HTTP server on :8080 (requires Java 21)
 ./mvnw spring-boot:run
 
-# Empaquetar fat JAR
+# Package executable fat JAR
 ./mvnw package -DskipTests
 ```
 
-### Modo CLI (Headless)
+### Headless CLI Mode
 
-El mismo JAR funciona como herramienta CLI sin levantar Tomcat:
+The same fat JAR runs as a standalone CLI without starting Tomcat:
 
 ```bash
-# Generar dataset determinista de 2 millones de filas
-java -Xmx4g -jar target/search-nightmare-1.0.0.jar --generate-dataset --rows=2000000 --analyses=5
+# Generate a deterministic 5-million-row CSV dataset
+java -Xmx4g -jar target/search-nightmare-1.0.0.jar --generate-dataset --rows=5000000 --analyses=5
 
-# Lanzar benchmark sobre uno o varios motores
+# Run benchmark against specific engines and merge into an existing run
 java -Xmx4g -jar target/search-nightmare-1.0.0.jar \
   --benchmark \
-  --engines=postgres,clickhouse \
-  --rows=2000000 \
+  --engines=postgres,paradedb,clickhouse \
+  --rows=5000000 \
   --warm=5 \
-  --run-id=mi-prueba \
+  --run-id=custom-5m \
   --merge
 ```
 
 ---
 
-## Referencia rápida de API REST
+## REST & SSE API Reference
 
-| Método | Endpoint | Descripción |
+| Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/engines` | Estado en vivo de los 6 motores, filas cargadas, MB en disco, RabbitMQ y Valkey |
-| `POST` | `/api/search/{engineId}?useCache=false` | Filtrado en 8 columnas, ordenación, conteo, agregados y `EXPLAIN` opcional |
-| `POST` | `/api/search/race` | Ejecuta el filtro actual en paralelo sobre **todos** los motores online |
-| `POST` | `/api/search/{engineId}/export?maxRows=100000` | Descarga CSV en **streaming** sin cargar el resultado en el heap de la JVM |
-| `GET` | `/api/ingestion/status` | Estado de RabbitMQ, Valkey, entradas en caché y contadores de Mock API |
-| `POST` | `/api/ingestion/jobs` | Lanza un trabajo de ingesta completo (RabbitMQ + Virtual Threads + Bulk Write) |
-| `GET` | `/api/ingestion/jobs/{jobId}/events` | Stream **SSE (`text/event-stream`)** con progreso, throughput y eventos en vivo |
-| `POST` | `/api/ingestion/cache/clear` | Limpia la caché L1+L2 de deduplicación de seeds |
-| `GET` | `/api/benchmarks/latest` | Último resultado completo del benchmark (`latest.json`) |
-| `POST` | `/api/benchmarks/run` | Dispara un benchmark asíncrono sobre los motores seleccionados |
-| `POST` | `/mock-ads-api/v1/keywords:generate` | API simulada de Google Ads (límite 100 seeds, latencia y 429 configurables) |
+| `GET` | `/api/engines` | Live health, loaded row counts, disk footprint (MB), RabbitMQ & Valkey status |
+| `POST` | `/api/search/{engineId}?useCache=false` | 8-column text filtering, sorting, count, aggregates, executed query & optional `EXPLAIN` |
+| `POST` | `/api/search/race` | Executes the current filter in parallel across **all** online engines |
+| `POST` | `/api/search/{engineId}/export?maxRows=100000` | **Streaming CSV download** without buffering results in JVM heap |
+| `GET` | `/api/ingestion/status` | RabbitMQ, Valkey, cache size & Mock API call/429 counters |
+| `POST` | `/api/ingestion/jobs` | Starts an ingestion job (RabbitMQ + Virtual Threads + native bulk flusher) |
+| `GET` | `/api/ingestion/jobs/{jobId}/events` | **SSE stream (`text/event-stream`)** pushing real-time progress, throughput & logs |
+| `POST` | `/api/ingestion/cache/clear` | Clears the L1+L2 seed deduplication cache |
+| `GET` | `/api/benchmarks/latest` | Latest saved benchmark suite (`latest.json`) |
+| `GET` | `/api/benchmarks/runs` | All historical benchmark runs |
+| `POST` | `/api/benchmarks/run` | Triggers an async benchmark run across selected engines |
+| `POST` | `/mock-ads-api/v1/keywords:generate` | Simulated Google Ads API (max 100 seeds, configurable latency & 429 injection) |

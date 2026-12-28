@@ -39,7 +39,7 @@ export function BenchmarkTab({ engines }: Props) {
   const [allRuns, setAllRuns] = useState<BenchmarkSuiteResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<ViewMode>('business');
-  const [projectedMillions, setProjectedMillions] = useState<number>(20);
+  const [projectedMillions, setProjectedMillions] = useState<number>(50);
   const [metricMode, setMetricMode] = useState<MetricMode>('warmP50Ms');
   const [logScale, setLogScale] = useState(false);
   const [benchStatus, setBenchStatus] = useState<{ running: boolean; message: string }>({ running: false, message: 'Idle' });
@@ -99,7 +99,7 @@ export function BenchmarkTab({ engines }: Props) {
     return { fastestReady, smallestDisk, q4Winner, q8Winner };
   }, [okEngines]);
 
-  // Business Radar Scorecard (0-100 per dimension)
+  // Executive Radar Scorecard (0-100 per dimension)
   const { radarData, scorecard } = useMemo(() => {
     if (okEngines.length === 0) return { radarData: [], scorecard: [] };
 
@@ -132,11 +132,11 @@ export function BenchmarkTab({ engines }: Props) {
     }).sort((a, b) => b.overall - a.overall);
 
     const dimensions = [
-      { dim: 'Filtro 8 Cols', key: 'sFilter' as const },
-      { dim: 'Analítica CPC/Vol', key: 'sAnalytics' as const },
-      { dim: 'Carga Rápida', key: 'sReady' as const },
-      { dim: 'Ahorro Disco', key: 'sDisk' as const },
-      { dim: 'Eficiencia RAM', key: 'sRam' as const },
+      { dim: '8-Col Filter', key: 'sFilter' as const },
+      { dim: 'Analytics', key: 'sAnalytics' as const },
+      { dim: 'Fast Ready', key: 'sReady' as const },
+      { dim: 'Disk Savings', key: 'sDisk' as const },
+      { dim: 'RAM Eff.', key: 'sRam' as const },
     ];
 
     const rData = dimensions.map((d) => {
@@ -150,7 +150,6 @@ export function BenchmarkTab({ engines }: Props) {
     return { radarData: rData, scorecard: scored };
   }, [okEngines]);
 
-  // Scale Projection Chart (linear projection from measured rowCount to slider millions)
   const scaleProjectionData = useMemo(() => {
     if (!suite || okEngines.length === 0) return [];
     const factor = (projectedMillions * 1_000_000) / suite.rowCount;
@@ -217,10 +216,10 @@ export function BenchmarkTab({ engines }: Props) {
   };
 
   const perceptionBadge = (ms: number | undefined) => {
-    if (ms === undefined) return { label: 'No soportado', cls: 'text-rose-400' };
-    if (ms < 100) return { label: 'Instantáneo', cls: 'text-emerald-400' };
-    if (ms < 300) return { label: 'Fluido', cls: 'text-amber-300' };
-    return { label: 'Se nota espera', cls: 'text-rose-400' };
+    if (ms === undefined) return { label: 'Unsupported', cls: 'text-rose-400' };
+    if (ms < 100) return { label: 'Instant', cls: 'text-emerald-400' };
+    if (ms < 300) return { label: 'Smooth', cls: 'text-amber-300' };
+    return { label: 'Noticeable wait', cls: 'text-rose-400' };
   };
 
   if (loading) {
@@ -233,7 +232,7 @@ export function BenchmarkTab({ engines }: Props) {
         <Award className="w-10 h-10 mx-auto text-indigo-400" />
         <h2 className="text-lg font-bold text-white">No benchmark results recorded yet</h2>
         <p className="text-sm text-slate-400 max-w-lg mx-auto">
-          Run <code className="text-indigo-300">./scripts/run-benchmarks.sh 2000000</code> from the repository root to run the isolated 6-engine benchmark suite.
+          Run <code className="text-indigo-300">./scripts/run-benchmarks.sh 5000000</code> from the repository root to execute the isolated 6-engine benchmark suite.
         </p>
       </div>
     );
@@ -241,13 +240,13 @@ export function BenchmarkTab({ engines }: Props) {
 
   return (
     <div className="space-y-6">
-      {/* Suite Header + Business/Technical Mode Switcher */}
+      {/* Suite Header + Executive/Technical Mode Switcher */}
       <div className="glass-panel p-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-base font-bold text-white">Benchmark Colosseum Report</h2>
             <span className="font-mono text-xs px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              {suite.rowCount.toLocaleString()} filas · {suite.csvSizeMb} MB CSV
+              {suite.rowCount.toLocaleString()} rows · {suite.csvSizeMb} MB CSV
             </span>
           </div>
           <p className="text-xs text-slate-400 font-mono mt-0.5">
@@ -256,7 +255,6 @@ export function BenchmarkTab({ engines }: Props) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Executive vs Technical toggle */}
           <div className="flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs">
             <button
               onClick={() => setViewMode('business')}
@@ -264,7 +262,7 @@ export function BenchmarkTab({ engines }: Props) {
                 viewMode === 'business' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Briefcase className="w-3.5 h-3.5" /> Vista Negocio
+              <Briefcase className="w-3.5 h-3.5" /> Executive View
             </button>
             <button
               onClick={() => setViewMode('technical')}
@@ -272,7 +270,7 @@ export function BenchmarkTab({ engines }: Props) {
                 viewMode === 'technical' ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'
               }`}
             >
-              <Terminal className="w-3.5 h-3.5" /> Vista Técnica
+              <Terminal className="w-3.5 h-3.5" /> Technical View
             </button>
           </div>
 
@@ -310,37 +308,37 @@ export function BenchmarkTab({ engines }: Props) {
         </div>
       </div>
 
-      {/* Executive Winner Cards (always shown) */}
+      {/* Executive Winner Cards */}
       {winners && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="glass-panel p-4 border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-transparent">
             <div className="text-[11px] uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5" /> Datos Listos Más Rápido
+              <Zap className="w-3.5 h-3.5" /> Fastest Time to Ready
             </div>
             <div className="mt-1.5 text-lg font-bold text-white">{winners.fastestReady.engineName}</div>
             <div className="text-xs font-mono text-amber-200 mt-0.5">
-              {(winners.fastestReady.totalReadyTimeMs / 1000).toFixed(2)}s en cargar + indexar
+              {(winners.fastestReady.totalReadyTimeMs / 1000).toFixed(2)}s bulk load + index
             </div>
           </div>
 
           <div className="glass-panel p-4 border-sky-500/30 bg-gradient-to-br from-sky-500/10 to-transparent">
             <div className="text-[11px] uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
-              <HardDrive className="w-3.5 h-3.5" /> Menor Coste en Disco
+              <HardDrive className="w-3.5 h-3.5" /> Lowest Storage Cost
             </div>
             <div className="mt-1.5 text-lg font-bold text-white">{winners.smallestDisk.engineName}</div>
             <div className="text-xs font-mono text-sky-200 mt-0.5">
-              {winners.smallestDisk.totalDiskMb.toFixed(1)} MB (comprime {(suite.csvSizeMb / winners.smallestDisk.totalDiskMb).toFixed(1)}x el CSV)
+              {winners.smallestDisk.totalDiskMb.toFixed(1)} MB ({(suite.csvSizeMb / winners.smallestDisk.totalDiskMb).toFixed(1)}x CSV compression)
             </div>
           </div>
 
           {winners.q4Winner && (
             <div className="glass-panel p-4 border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent">
               <div className="text-[11px] uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                <Timer className="w-3.5 h-3.5" /> Más Rápido Filtrando 8 Cols
+                <Timer className="w-3.5 h-3.5" /> Fastest 8-Col Filter
               </div>
               <div className="mt-1.5 text-lg font-bold text-white">{winners.q4Winner.e.engineName}</div>
               <div className="text-xs font-mono text-emerald-200 mt-0.5">
-                {winners.q4Winner.q!.warmP50Ms.toFixed(1)} ms de espera (instantáneo)
+                {winners.q4Winner.q!.warmP50Ms.toFixed(1)} ms wait time (instant UX)
               </div>
             </div>
           )}
@@ -348,25 +346,24 @@ export function BenchmarkTab({ engines }: Props) {
           {winners.q8Winner && (
             <div className="glass-panel p-4 border-purple-500/30 bg-gradient-to-br from-purple-500/10 to-transparent">
               <div className="text-[11px] uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
-                <Cpu className="w-3.5 h-3.5" /> Mejor en Analítica (Frío)
+                <Cpu className="w-3.5 h-3.5" /> Fastest Cold Analytics
               </div>
               <div className="mt-1.5 text-lg font-bold text-white">{winners.q8Winner.e.engineName}</div>
               <div className="text-xs font-mono text-purple-200 mt-0.5">
-                {winners.q8Winner.q!.coldMs.toFixed(1)} ms en calcular CPC medio y volumen
+                {winners.q8Winner.q!.coldMs.toFixed(1)} ms cold AVG(cpc) + SUM(vol)
               </div>
             </div>
           )}
         </div>
       )}
 
-      {/* ==================== BUSINESS / EXECUTIVE VIEW ==================== */}
+      {/* ==================== EXECUTIVE / BUSINESS VIEW ==================== */}
       {viewMode === 'business' && (
         <div className="space-y-6">
-          {/* Row 1: Radar + Executive Scorecard */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5 glass-panel p-5">
-              <h3 className="text-sm font-semibold text-white mb-1">Radar Comparativo de Negocio (0–100)</h3>
-              <p className="text-xs text-slate-400 mb-3">Cuanto más grande el área del polígono, más equilibrado es el motor</p>
+              <h3 className="text-sm font-semibold text-white mb-1">Business Comparison Radar (0–100)</h3>
+              <p className="text-xs text-slate-400 mb-3">Larger polygon area = stronger all-around balance across speed, cost &amp; analytics</p>
               <div className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart data={radarData}>
@@ -393,20 +390,20 @@ export function BenchmarkTab({ engines }: Props) {
 
             <div className="lg:col-span-7 glass-panel p-5 flex flex-col justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-white mb-1">Semáforo Ejecutivo por Motor</h3>
+                <h3 className="text-sm font-semibold text-white mb-1">Executive Traffic-Light Scorecard</h3>
                 <p className="text-xs text-slate-400 mb-4">
-                  Puntuación ponderada en lenguaje claro: experiencia de usuario, coste de infraestructura y capacidad analítica
+                  Weighted score translating benchmarks into plain business impact: UX speed, cloud cost &amp; analytics
                 </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left">
                     <thead>
                       <tr className="text-slate-400 border-b border-slate-800">
-                        <th className="py-2 px-2">Ranking / Motor</th>
-                        <th className="py-2 px-2 text-center">Global</th>
-                        <th className="py-2 px-2 text-center">Espera 8 Cols</th>
-                        <th className="py-2 px-2 text-center">Analítica</th>
-                        <th className="py-2 px-2 text-center">Ahorro Disco</th>
-                        <th className="py-2 px-2 text-center">Carga Rápida</th>
+                        <th className="py-2 px-2">Rank / Engine</th>
+                        <th className="py-2 px-2 text-center">Overall</th>
+                        <th className="py-2 px-2 text-center">8-Col Wait</th>
+                        <th className="py-2 px-2 text-center">Analytics</th>
+                        <th className="py-2 px-2 text-center">Disk Savings</th>
+                        <th className="py-2 px-2 text-center">Fast Ready</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/70">
@@ -450,25 +447,25 @@ export function BenchmarkTab({ engines }: Props) {
                 </div>
               </div>
               <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
-                Verde (≥80): Excelente · Azul (55–79): Bueno · Ámbar (35–54): Aceptable · Rojo (&lt;35 / N/A): Cuello de botella o sin soporte
+                Green (≥80): Excellent · Blue (55–79): Good · Amber (35–54): Acceptable · Red (&lt;35 / N/A): Bottleneck or unsupported
               </div>
             </div>
           </div>
 
-          {/* Row 2: Interactive Scale Cost Projector */}
+          {/* Interactive Scale Cost Projector */}
           <div className="glass-panel p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-emerald-400" />
-                  Simulador de Crecimiento de Negocio: ¿Qué pasa cuando lleguemos a {projectedMillions} millones de filas?
+                  Business Growth Simulator: What happens at {projectedMillions} million rows?
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Mueve el deslizador para proyectar el espacio en disco necesario (GB) y tiempo de preparación (minutos) a partir de los datos reales medidos
+                  Drag the slider to project required disk storage (GB) and data readiness time (minutes) from real measured benchmarks
                 </p>
               </div>
               <div className="flex items-center gap-3 bg-slate-950 px-4 py-2 rounded-xl border border-slate-800">
-                <span className="text-xs text-slate-400">Volumen:</span>
+                <span className="text-xs text-slate-400">Scale:</span>
                 <input
                   type="range"
                   min={2}
@@ -478,60 +475,60 @@ export function BenchmarkTab({ engines }: Props) {
                   onChange={(e) => setProjectedMillions(Number(e.target.value))}
                   className="w-40 accent-emerald-500"
                 />
-                <span className="font-mono text-sm font-bold text-emerald-300 w-20 text-right">{projectedMillions}M filas</span>
+                <span className="font-mono text-sm font-bold text-emerald-300 w-20 text-right">{projectedMillions}M rows</span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="h-64">
-                <div className="text-xs text-slate-300 font-medium mb-2">Disco Proyectado para {projectedMillions}M filas (GB — menor coste nube)</div>
+                <div className="text-xs text-slate-300 font-medium mb-2">Projected Disk for {projectedMillions}M rows (GB — lower cloud bill)</div>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={scaleProjectionData} layout="vertical" margin={{ top: 4, right: 28, left: 20, bottom: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                     <XAxis type="number" stroke="#94a3b8" fontSize={11} unit=" GB" />
                     <YAxis type="category" dataKey="name" stroke="#cbd5e1" fontSize={12} width={88} />
                     <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: 8 }} />
-                    <Bar dataKey="diskGb" name="Disco proyectado (GB)" fill="#38bdf8" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="diskGb" name="Projected Disk (GB)" fill="#38bdf8" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
 
               <div className="h-64">
-                <div className="text-xs text-slate-300 font-medium mb-2">Tiempo Proyectado de Carga + Indexado (minutos)</div>
+                <div className="text-xs text-slate-300 font-medium mb-2">Projected Load + Indexing Time (minutes)</div>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={scaleProjectionData} layout="vertical" margin={{ top: 4, right: 28, left: 20, bottom: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                     <XAxis type="number" stroke="#94a3b8" fontSize={11} unit=" min" />
                     <YAxis type="category" dataKey="name" stroke="#cbd5e1" fontSize={12} width={88} />
                     <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #334155', borderRadius: 8 }} />
-                    <Bar dataKey="readyMin" name="Tiempo preparación (min)" fill="#f59e0b" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="readyMin" name="Readiness Time (min)" fill="#f59e0b" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
           </div>
 
-          {/* Row 3: Plain-Language Decision Guide */}
+          {/* Plain-Language Decision Guide */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="glass-panel p-4 border-purple-500/30">
-              <div className="text-xs font-bold uppercase tracking-wider text-purple-300">Mejor Opción "Todo en Uno"</div>
-              <div className="text-base font-bold text-white mt-1">PostgreSQL + ParadeDB</div>
-              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                Mantiene una sola base de datos PostgreSQL (cero complejidad extra de sincronización), consume menos de 1 GB de RAM y ofrece respuestas instantáneas (~22–39 ms) incluso filtrando las 8 columnas a la vez.
-              </p>
-            </div>
             <div className="glass-panel p-4 border-amber-500/30">
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-300">Mejor para Escala Masiva (&gt;50M filas)</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-amber-300">Best for Massive Scale (20M–500M+ rows)</div>
               <div className="text-base font-bold text-white mt-1">ClickHouse</div>
               <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                Reduce el almacenamiento en disco más de 20 veces frente a Postgres clásico y 70 veces frente a Meilisearch. Ideal cuando el histórico crece a cientos de millones de filas y hay mucha analítica.
+                Cuts disk storage by 20x vs. vanilla Postgres and 74x vs. Meilisearch while loading 5M rows + 8 indexes in 12.7s. Ideal when historical data grows rapidly and analytics matter.
+              </p>
+            </div>
+            <div className="glass-panel p-4 border-purple-500/30">
+              <div className="text-xs font-bold uppercase tracking-wider text-purple-300">Best "All-in-One" Choice (1M–50M rows)</div>
+              <div className="text-base font-bold text-white mt-1">PostgreSQL + ParadeDB</div>
+              <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                Keeps a single PostgreSQL database over standard JDBC (zero cross-DB sync) and delivers instant interactive responses (~27–47 ms) even when filtering all 8 columns at once.
               </p>
             </div>
             <div className="glass-panel p-4 border-sky-500/30">
-              <div className="text-xs font-bold uppercase tracking-wider text-sky-300">Mejor Coste Mínimo (Sin Servidor)</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-sky-300">Lowest Infrastructure Cost (Serverless)</div>
               <div className="text-base font-bold text-white mt-1">DuckDB + Parquet</div>
               <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-                Si cada campaña o estudio de cliente se analiza de forma independiente, guardar ficheros Parquet en S3 y consultarlos con DuckDB elimina servidores dedicados con latencias fluidas (~200 ms).
+                When each client campaign is analyzed independently (&lt;3M rows per file), storing ZSTD Parquet files on S3/R2 and querying with embedded DuckDB eliminates dedicated DB servers.
               </p>
             </div>
           </div>

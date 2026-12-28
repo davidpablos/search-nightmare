@@ -56,11 +56,11 @@ def fmt_size(mb):
 def fmt_rows_label(row_count):
     if row_count >= 1_000_000 and row_count % 1_000_000 == 0:
         m = row_count // 1_000_000
-        return f"{m} millones de filas", f"{m}M"
+        return f"{m} million rows", f"{m}M"
     if row_count >= 1_000_000:
         m = row_count / 1_000_000.0
-        return f"{m:.1f} millones de filas", f"{m:.1f}M"
-    return f"{row_count:,} filas", f"{row_count // 1000}k"
+        return f"{m:.1f} million rows", f"{m:.1f}M"
+    return f"{row_count:,} rows", f"{row_count // 1000}k"
 
 
 def svg_header(width, height, title, subtitle):
@@ -101,22 +101,22 @@ def generate_wait_time_chart(suite):
 
     parts = [svg_header(
         width, height,
-        f"¿Cuánto espera un analista al filtrar {rows_long}?",
-        "Tiempo de respuesta real (Warm p50): filtro extremo de 8 columnas (barra sólida) vs. filtro diario de 3 columnas (barra tenue)."
+        f"How long does an analyst wait filtering {rows_long}?",
+        "Real response time (Warm p50): extreme 8-column filter (solid bar) vs. everyday 3-column filter (faded bar). Lower is better."
     )]
 
-    # Clean dedicated legend bar below subtitle (y=86)
+    # Dedicated legend bar below subtitle (y=86)
     parts.append('  <rect x="32" y="78" width="12" height="12" rx="3" fill="#10b981" opacity="0.35" stroke="#34d399" stroke-width="1"/>')
-    parts.append('  <text class="muted" x="50" y="88" style="fill:#6ee7b7">&lt;100 ms: Instantáneo</text>')
-    parts.append('  <rect x="195" y="78" width="12" height="12" rx="3" fill="#f59e0b" opacity="0.28" stroke="#fbbf24" stroke-width="1"/>')
-    parts.append('  <text class="muted" x="213" y="88" style="fill:#fcd34d">100–300 ms: Fluido</text>')
-    parts.append('  <rect x="350" y="78" width="12" height="12" rx="3" fill="#f43f5e" opacity="0.22" stroke="#fb7185" stroke-width="1"/>')
-    parts.append('  <text class="muted" x="368" y="88" style="fill:#fda4af">&gt;300 ms: Se nota espera</text>')
+    parts.append('  <text class="muted" x="50" y="88" style="fill:#6ee7b7">&lt;100 ms: Instant</text>')
+    parts.append('  <rect x="175" y="78" width="12" height="12" rx="3" fill="#f59e0b" opacity="0.28" stroke="#fbbf24" stroke-width="1"/>')
+    parts.append('  <text class="muted" x="193" y="88" style="fill:#fcd34d">100–300 ms: Smooth</text>')
+    parts.append('  <rect x="340" y="78" width="12" height="12" rx="3" fill="#f43f5e" opacity="0.22" stroke="#fb7185" stroke-width="1"/>')
+    parts.append('  <text class="muted" x="358" y="88" style="fill:#fda4af">&gt;300 ms: Noticeable wait</text>')
 
     parts.append('  <rect x="570" y="80" width="22" height="9" rx="3" fill="#94a3b8"/>')
-    parts.append('  <text class="muted" x="598" y="88">8 columnas</text>')
-    parts.append('  <rect x="680" y="80" width="22" height="9" rx="3" fill="#94a3b8" opacity="0.4"/>')
-    parts.append('  <text class="muted" x="708" y="88">3 columnas</text>')
+    parts.append('  <text class="muted" x="598" y="88">All 8 columns</text>')
+    parts.append('  <rect x="695" y="80" width="22" height="9" rx="3" fill="#94a3b8" opacity="0.4"/>')
+    parts.append('  <text class="muted" x="723" y="88">3 columns</text>')
 
     # Background perception zones
     instant_x = min(x_pos(100), left_pad + chart_w)
@@ -124,7 +124,6 @@ def generate_wait_time_chart(suite):
     parts.append(f'  <rect x="{left_pad}" y="{top_y - 12}" width="{instant_x - left_pad:.1f}" height="{bottom_y - top_y + 16}" fill="#10b981" opacity="0.09"/>')
     parts.append(f'  <rect x="{instant_x:.1f}" y="{top_y - 12}" width="{max(0, fluid_x - instant_x):.1f}" height="{bottom_y - top_y + 16}" fill="#f59e0b" opacity="0.06"/>')
 
-    # Vertical threshold lines with non-overlapping ticks
     parts.append(f'  <line x1="{left_pad}" y1="{top_y - 12}" x2="{left_pad}" y2="{bottom_y + 4}" stroke="#334155" stroke-width="1"/>')
     if instant_x - left_pad >= 24:
         parts.append(f'  <line x1="{instant_x:.1f}" y1="{top_y - 12}" x2="{instant_x:.1f}" y2="{bottom_y + 4}" stroke="#10b981" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.8"/>')
@@ -133,7 +132,6 @@ def generate_wait_time_chart(suite):
         parts.append(f'  <line x1="{fluid_x:.1f}" y1="{top_y - 12}" x2="{fluid_x:.1f}" y2="{bottom_y + 4}" stroke="#f59e0b" stroke-dasharray="4 3" stroke-width="1.2" opacity="0.8"/>')
         parts.append(f'  <text class="axis" x="{fluid_x:.1f}" y="{top_y - 18}" text-anchor="middle" style="fill:#fbbf24">300ms</text>')
 
-    # Dynamic upper ticks
     tick_step = max(300, int(math.ceil((scale_max / 3.0) / 100.0) * 100))
     t = tick_step
     while t <= scale_max:
@@ -166,13 +164,13 @@ def generate_wait_time_chart(suite):
         parts.append(f'  <rect x="{tx2 - 3:.1f}" y="{y + 19}" width="118" height="14" rx="3" fill="#0f172a" opacity="0.85"/>')
         parts.append(f'  <text class="muted" x="{tx2:.1f}" y="{y + 30}">{q2:.1f} ms (3 cols)</text>')
 
-    parts.append(f'  <text class="muted" x="32" y="{height - 18}">Fuente: Search Nightmare Colosseum · {suite["rowCount"]:,} filas · contenedores aislados 6 GB RAM / 8 CPUs · Warm p50</text>')
+    parts.append(f'  <text class="muted" x="32" y="{height - 18}">Source: Search Nightmare Colosseum · {suite["rowCount"]:,} rows · isolated 6 GB RAM / 8 CPU containers · Warm p50</text>')
     parts.append("</svg>\n")
     (OUT_DIR / "01-analyst-wait-time.svg").write_text("\n".join(parts), encoding="utf-8")
 
 
 def generate_storage_chart(suite):
-    """Chart 2: Disk footprint + dynamic business projection (10x rows)."""
+    """Chart 2: Disk footprint + dynamic 10x business scale projection."""
     engines = [e for e in suite["engines"] if e["status"] == "SUCCESS"]
     engines.sort(key=lambda e: e["totalDiskMb"])
     rows_long, _ = fmt_rows_label(suite["rowCount"])
@@ -188,15 +186,15 @@ def generate_storage_chart(suite):
     csv_mb = suite["csvSizeMb"]
     parts = [svg_header(
         width, height,
-        f"Coste de Almacenamiento: Disco Real vs. Proyección a {proj_short} filas",
-        f"Partiendo del mismo archivo CSV de {fmt_size(csv_mb)} ({rows_long}). Impacto directo en costes cloud y backups."
+        f"Storage Cost: Actual Disk Footprint vs. {proj_short}-Row Projection",
+        f"Starting from the exact same {fmt_size(csv_mb)} CSV ({rows_long}). Direct impact on cloud disk & backup bills."
     )]
 
     csv_x = left_pad + (csv_mb / max_mb) * chart_w
     parts.append(f'  <line x1="{left_pad}" y1="{top_y - 10}" x2="{left_pad}" y2="{bottom_y + 4}" stroke="#334155" stroke-width="1"/>')
     parts.append(f'  <line x1="{csv_x:.1f}" y1="{top_y - 10}" x2="{csv_x:.1f}" y2="{bottom_y + 4}" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.2" opacity="0.55"/>')
-    parts.append(f'  <rect x="{csv_x - 6:.1f}" y="{top_y - 32}" width="174" height="18" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1"/>')
-    parts.append(f'  <text class="axis" x="{csv_x + 2:.1f}" y="{top_y - 19}" style="fill:#cbd5e1">CSV original: {fmt_size(csv_mb)}</text>')
+    parts.append(f'  <rect x="{csv_x - 6:.1f}" y="{top_y - 32}" width="152" height="18" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1"/>')
+    parts.append(f'  <text class="axis" x="{csv_x + 2:.1f}" y="{top_y - 19}" style="fill:#cbd5e1">Raw CSV: {fmt_size(csv_mb)}</text>')
 
     row_h = 48
     for i, e in enumerate(engines):
@@ -213,13 +211,13 @@ def generate_storage_chart(suite):
 
         parts.append(f'  <rect x="{tx - 4:.1f}" y="{y + 2}" width="155" height="32" rx="4" fill="#0f172a" opacity="0.92"/>')
         parts.append(f'  <text class="val" x="{tx:.1f}" y="{y + 17}" style="fill:#f8fafc">{fmt_size(mb)}</text>')
-        parts.append(f'  <text class="muted" x="{tx:.1f}" y="{y + 31}">≈ {proj_gb:.1f} GB en {proj_short} filas</text>')
+        parts.append(f'  <text class="muted" x="{tx:.1f}" y="{y + 31}">≈ {proj_gb:.1f} GB at {proj_short} rows</text>')
 
     smallest = engines[0]
     largest = engines[-1]
     ratio = largest["totalDiskMb"] / smallest["totalDiskMb"]
     second = engines[1] if len(engines) > 1 else smallest
-    parts.append(f'  <text class="muted" x="32" y="{height - 18}">{SHORT_NAMES[smallest["engineId"]]} ({fmt_size(smallest["totalDiskMb"])}) y {SHORT_NAMES[second["engineId"]]} ({fmt_size(second["totalDiskMb"])}) comprimen ~8–9x el CSV; {SHORT_NAMES[largest["engineId"]]} ({fmt_size(largest["totalDiskMb"])}) ocupa {ratio:.0f}x más.</text>')
+    parts.append(f'  <text class="muted" x="32" y="{height - 18}">{SHORT_NAMES[smallest["engineId"]]} ({fmt_size(smallest["totalDiskMb"])}) &amp; {SHORT_NAMES[second["engineId"]]} ({fmt_size(second["totalDiskMb"])}) compress the CSV ~8–9x; {SHORT_NAMES[largest["engineId"]]} ({fmt_size(largest["totalDiskMb"])}) takes {ratio:.0f}x more space.</text>')
     parts.append("</svg>\n")
     (OUT_DIR / "02-storage-cost-scale.svg").write_text("\n".join(parts), encoding="utf-8")
 
@@ -238,14 +236,14 @@ def generate_readiness_chart(suite):
 
     parts = [svg_header(
         width, height,
-        f"¿Cuánto tarda un estudio de {rows_short} de keywords en estar listo?",
-        "Tiempo total desde que llegan los datos hasta que el analista puede filtrar: Carga Masiva + Construcción de Índices."
+        f"How long until a new {rows_short}-keyword study is ready to query?",
+        "End-to-end data readiness: Native Bulk Load (blue) + Secondary Search Index Build (amber). Lower is better."
     )]
 
     parts.append('  <rect x="32" y="78" width="14" height="12" rx="3" fill="#6366f1"/>')
-    parts.append('  <text class="muted" x="52" y="88" style="fill:#cbd5e1">Carga masiva (Bulk Load)</text>')
-    parts.append('  <rect x="230" y="78" width="14" height="12" rx="3" fill="#f59e0b"/>')
-    parts.append('  <text class="muted" x="250" y="88" style="fill:#cbd5e1">Construcción / materialización de índices</text>')
+    parts.append('  <text class="muted" x="52" y="88" style="fill:#cbd5e1">Bulk Load</text>')
+    parts.append('  <rect x="140" y="78" width="14" height="12" rx="3" fill="#f59e0b"/>')
+    parts.append('  <text class="muted" x="160" y="88" style="fill:#cbd5e1">Secondary Index Build / Materialization</text>')
 
     parts.append(f'  <line x1="{left_pad}" y1="{top_y - 8}" x2="{left_pad}" y2="{bottom_y + 4}" stroke="#334155" stroke-width="1"/>')
 
@@ -266,16 +264,15 @@ def generate_readiness_chart(suite):
             parts.append(f'  <rect x="{left_pad + w_load:.1f}" y="{y + 6}" width="{w_idx:.1f}" height="22" rx="4" fill="#f59e0b"/>')
         end_x = left_pad + w_load + w_idx
         parts.append(f'  <text class="val" x="{end_x + 10:.1f}" y="{y + 18}" style="fill:#f8fafc">{tot_s:.1f} s</text>')
-        parts.append(f'  <text class="muted" x="{end_x + 10:.1f}" y="{y + 32}">({load_s:.1f}s carga + {idx_s:.1f}s idx)</text>')
+        parts.append(f'  <text class="muted" x="{end_x + 10:.1f}" y="{y + 32}">({load_s:.1f}s load + {idx_s:.1f}s idx)</text>')
 
-    # Dynamic footer insight comparing ParadeDB vs Postgres index build
     by_id = {e["engineId"]: e for e in engines}
-    footer = f"Dataset: {suite['rowCount']:,} filas ({fmt_size(suite['csvSizeMb'])} CSV) en contenedores aislados de 6 GB RAM / 8 CPUs."
+    footer = f"Dataset: {suite['rowCount']:,} rows ({fmt_size(suite['csvSizeMb'])} CSV) in isolated 6 GB RAM / 8 CPU containers."
     if "paradedb" in by_id and "postgres" in by_id and by_id["paradedb"]["indexBuildTimeMs"] > 0:
         pdb_s = by_id["paradedb"]["indexBuildTimeMs"] / 1000.0
         pg_s = by_id["postgres"]["indexBuildTimeMs"] / 1000.0
         speedup = pg_s / pdb_s
-        footer = f"ParadeDB construye su índice BM25 en {pdb_s:.1f} s ({speedup:.1f}x más rápido que crear 8 índices GIN en PostgreSQL clásico: {pg_s:.1f} s)."
+        footer = f"ParadeDB builds its unified BM25 index in {pdb_s:.1f} s ({speedup:.1f}x faster than building 8 GIN indexes in vanilla Postgres: {pg_s:.1f} s)."
     parts.append(f'  <text class="muted" x="32" y="{height - 18}">{escape(footer)}</text>')
     parts.append("</svg>\n")
     (OUT_DIR / "03-time-to-ready.svg").write_text("\n".join(parts), encoding="utf-8")
@@ -319,11 +316,11 @@ def generate_executive_scorecard(suite):
     width, height = 960, 450
     parts = [svg_header(
         width, height,
-        f"Cuadro de Mando Ejecutivo ({rows_short} filas) — Puntuación Global (0–100)",
-        "Evaluación ponderada: Filtro 8 Cols (25%), Analítica CPC/Vol (20%), Ahorro Disco (22%), Carga Rápida (20%), RAM (13%)."
+        f"Executive Scorecard ({rows_short} Rows) — Overall Engine Score (0–100)",
+        "Weighted business score: 8-Col Filter (25%), Cold Analytics (20%), Disk Savings (22%), Fast Readiness (20%), RAM (13%)."
     )]
 
-    headers = ["Motor", "Global", "Filtro 8 Cols", "Analítica", "Carga Rápida", "Ahorro Disco", "Eficiencia RAM"]
+    headers = ["Engine", "Overall", "8-Col Filter", "Analytics", "Fast Ready", "Disk Savings", "RAM Eff."]
     col_x = [36, 325, 435, 540, 645, 755, 865]
     y_hdr = 104
     for hx, htext in zip(col_x, headers):
@@ -362,7 +359,7 @@ def generate_executive_scorecard(suite):
             parts.append(f'  <rect x="{cx - 28}" y="{y + 1}" width="56" height="22" rx="6" fill="{bg}"/>')
             parts.append(f'  <text class="val" x="{cx}" y="{y + 16}" text-anchor="middle" style="fill:{fg}">{txt}</text>')
 
-    parts.append(f'  <text class="muted" x="32" y="{height - 18}">Verde (≥80): Excelente · Azul (55–79): Bueno · Ámbar (35–54): Aceptable · Rojo (&lt;35 / N/A): Cuello de botella o no soportado</text>')
+    parts.append(f'  <text class="muted" x="32" y="{height - 18}">Green (≥80): Excellent · Blue (55–79): Good · Amber (35–54): Acceptable · Red (&lt;35 / N/A): Bottleneck or unsupported</text>')
     parts.append("</svg>\n")
     (OUT_DIR / "04-executive-scorecard.svg").write_text("\n".join(parts), encoding="utf-8")
 
