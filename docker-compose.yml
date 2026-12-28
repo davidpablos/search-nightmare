@@ -1,0 +1,181 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: sn-rabbitmq
+    profiles: ["rabbitmq", "app", "all"]
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: nightmare
+      RABBITMQ_DEFAULT_PASS: nightmare
+    mem_limit: 1g
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    container_name: sn-valkey
+    profiles: ["valkey", "app", "all"]
+    ports:
+      - "6379:6379"
+    command: ["valkey-server", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    mem_limit: 768m
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    container_name: sn-frontend
+    profiles: ["ui", "fullstack"]
+    ports:
+      - "3000:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    mem_limit: 256m
+    cpus: 1.0
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: sn-postgres
+    profiles: ["postgres", "app", "all"]
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: nightmare
+      POSTGRES_USER: nightmare
+      POSTGRES_PASSWORD: nightmare
+    volumes:
+      - ./docker/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - pg_data:/var/lib/postgresql/data
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    shm_size: 2g
+    mem_limit: 6g
+    cpus: 8.0
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nightmare -d nightmare"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  paradedb:
+    image: paradedb/paradedb:latest
+    container_name: sn-paradedb
+    profiles: ["paradedb", "all"]
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: nightmare
+      POSTGRES_USER: nightmare
+      POSTGRES_PASSWORD: nightmare
+    volumes:
+      - paradedb_data:/var/lib/postgresql
+    command: >
+      postgres
+      -c shared_buffers=1536MB
+      -c effective_cache_size=4GB
+      -c work_mem=64MB
+      -c maintenance_work_mem=1GB
+      -c max_parallel_workers=8
+      -c max_parallel_workers_per_gather=4
+      -c max_parallel_maintenance_workers=4
+      -c max_wal_size=4GB
+      -c random_page_cost=1.1
+      -c synchronous_commit=off
+    shm_size: 2g
+    mem_limit: 6g
+    cpus: 8.0
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nightmare -d nightmare"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.12-alpine
+    container_name: sn-clickhouse
+    profiles: ["clickhouse", "all"]
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    environment:
+      CLICKHOUSE_DB: nightmare
+      CLICKHOUSE_USER: nightmare
+      CLICKHOUSE_PASSWORD: nightmare
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    mem_limit: 6g
+    cpus: 8.0
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user nightmare --password nightmare -q 'SELECT 1' || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  opensearch:
+    image: opensearchproject/opensearch:2.18.0
+    container_name: sn-opensearch
+    profiles: ["opensearch", "all"]
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - OPENSEARCH_JAVA_OPTS=-Xms3g -Xmx3g
+      - bootstrap.memory_lock=false
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    mem_limit: 6g
+    cpus: 8.0
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.12
+    container_name: sn-meilisearch
+    profiles: ["meilisearch", "all"]
+    ports:
+      - "7700:7700"
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: nightmare-master-key-2026
+      MEILI_MAX_INDEXING_MEMORY: 4Gb
+      MEILI_MAX_INDEXING_THREADS: 8
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilisearch_data:/meili_data
+    mem_limit: 6g
+    cpus: 8.0
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:7700/health | grep -q available"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pg_data:
+  paradedb_data:
+  clickhouse_data:
+  opensearch_data:
+  meilisearch_data:

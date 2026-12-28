@@ -1,0 +1,60 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: search-nightmare-backend
+  threads:
+    virtual:
+      enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:nightmare}
+    password: ${RABBITMQ_PASS:nightmare}
+    listener:
+      simple:
+        auto-startup: false
+        acknowledge-mode: manual
+
+nightmare:
+  data-dir: ${NIGHTMARE_DATA_DIR:../data}
+  benchmark-results-dir: ${NIGHTMARE_BENCHMARK_DIR:../benchmarks/results}
+  valkey:
+    host: ${VALKEY_HOST:localhost}
+    port: ${VALKEY_PORT:6379}
+    seed-ttl-days: 30
+    query-ttl-seconds: 60
+  mock-api:
+    base-url: ${MOCK_API_BASE_URL:http://localhost:8080}
+    default-latency-ms: 40
+    default-rate-limit-429-pct: 5
+    max-seeds-per-batch: 100
+  engines:
+    postgres:
+      url: ${PG_URL:jdbc:postgresql://localhost:5432/nightmare}
+      username: ${PG_USER:nightmare}
+      password: ${PG_PASS:nightmare}
+    paradedb:
+      url: ${PARADEDB_URL:jdbc:postgresql://localhost:5433/nightmare}
+      username: ${PARADEDB_USER:nightmare}
+      password: ${PARADEDB_PASS:nightmare}
+    clickhouse:
+      url: ${CH_URL:http://localhost:8123}
+      database: ${CH_DB:nightmare}
+      username: ${CH_USER:nightmare}
+      password: ${CH_PASS:nightmare}
+    opensearch:
+      url: ${OS_URL:http://localhost:9200}
+      index: ${OS_INDEX:keyword_records}
+    meilisearch:
+      url: ${MEILI_URL:http://localhost:7700}
+      api-key: ${MEILI_KEY:nightmare-master-key-2026}
+      index: ${MEILI_INDEX:keyword_records}
+    duckdb:
+      parquet-path: ${DUCKDB_PARQUET:../data/dataset.parquet}
+
+logging:
+  level:
+    com.searchnightmare: INFO
+    org.springframework.amqp: WARN

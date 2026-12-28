@@ -1,0 +1,25 @@
+# Build outputs
+target/
+backend/target/
+frontend/node_modules/
+frontend/dist/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+
+# Large generated benchmark datasets (reproducible via generator)
+data/*.csv
+data/*.parquet
+data/*.ndjson
+data/*.duckdb
+data/*.duckdb.wal
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+*.tmp
+*.tsbuildinfo
