@@ -38,6 +38,8 @@ services:
     profiles: ["ui", "fullstack"]
     ports:
       - "3000:80"
+    environment:
+      BACKEND_PORT: ${BACKEND_PORT:-8080}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     mem_limit: 256m
