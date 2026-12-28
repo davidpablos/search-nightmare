@@ -99,23 +99,40 @@ Ver informe completo con cold/warm p95 y verificación exacta de conteos en [`be
 
 ---
 
+## Matriz Rápida: Pros, Contras y Cuándo Elegir Cada Opción
+
+| Motor | Pros clave | Contras clave | Cuándo elegirlo |
+| :--- | :--- | :--- | :--- |
+| **ClickHouse 24.12** | Compresión brutal (266 MB en 5M), carga + 8 índices en 12,7 s, escala lineal a 100M+ filas | Segunda BD aparte del OLTP; no pensado para `UPDATE`/`DELETE` fila a fila | Históricos masivos (**20M–500M+ filas**) y foco fuerte en analítica + ahorro cloud |
+| **PostgreSQL + ParadeDB** | Una sola BD Postgres + JDBC, rey de latencia interactiva (27–47 ms en 3–8 cols), `COUNT(*)` 21x más rápido que `pg_trgm` | Almacenamiento orientado a filas (3 GB en 5M); requiere extensión `pg_search` | **Mejor opción "todo en uno"** para Java/Spring hasta ~30–50M de filas |
+| **PostgreSQL 17 (`pg_trgm`)** | Nativo en cualquier Postgres gestionado (RDS/Cloud SQL), gran rendimiento Top-N con B-Tree | Indexado lento (174 s en 5M), índices enormes (3 GB), `COUNT(*)` pesado (520 ms) | Si no puedes instalar extensiones ni operar otro motor y manejas <2–5M filas activas |
+| **DuckDB + Parquet** | Cero servidores, 226 MB en disco, 6,9 s de carga, perfecto con S3/R2 por estudio | Sin índices invertidos (~300–590 ms en 5M); RAM dentro del propio proceso | Datasets independientes por cliente/campaña (<3M filas por fichero) con coste mínimo |
+| **OpenSearch 2.18** | Intersección rápida de 8 cols (79 ms), escalado horizontal multi-nodo, caché caliente en aggs | Ingesta lenta (238 s), alto consumo RAM (5,1 GB), `wildcard` lentos (>2 s en Q1/Q2) | Si ya operas un clúster OpenSearch y necesitas relevancia *full-text* avanzada |
+| **Meilisearch 1.12** | Buscador instantáneo muy rápido en filtros puntuales (4–11 ms) y API muy simple | Disco desbocado (**19,2 GB** en 5M), 5m 39s indexando, sin `AVG/SUM`, conteos recortados | Catálogos <1M docs con tolerancia a erratas (**no** para tablas analíticas masivas) |
+
+> Para el detalle técnico completo (**funcionamiento interno de cada motor**, **diagrama de secuencia de ingesta**, **RabbitMQ vs Temporal vs Kafka vs Valkey Streams** y **estrategia de caché L1/L2**), consulta [**`docs/ARCHITECTURE_AND_TRADEOFFS.md`**](./docs/ARCHITECTURE_AND_TRADEOFFS.md).
+
+---
+
 ## Estructura del Repositorio
 
 ```text
 search-nightmare/
 ├── backend/              # Módulo independiente Java 21 + Spring Boot 3.4 (ver backend/README.md)
 ├── frontend/             # Módulo independiente React 18 + TS + Vite (ver frontend/README.md)
-├── benchmarks/           # Metodología, resultados JSON y BENCHMARK_REPORT.md (ver benchmarks/README.md)
+├── benchmarks/           # Metodología, resultados JSON, SVGs y BENCHMARK_REPORT.md (ver benchmarks/README.md)
+├── docs/                 # Funcionamiento interno y matriz completa de Pros/Contras (ver docs/ARCHITECTURE_AND_TRADEOFFS.md)
 ├── docker/               # Configuración optimizada de PostgreSQL
-├── scripts/              # Orquestador aislado multi-motor (run-benchmarks.sh)
+├── scripts/              # Orquestador aislado (run-benchmarks.sh) + generador SVG (generate_charts.py)
 ├── data/                 # Datasets CSV / Parquet generados localmente (en .gitignore)
 └── docker-compose.yml    # Perfiles aislados: rabbitmq, valkey, postgres, paradedb, clickhouse, opensearch, meilisearch, ui
 ```
 
 Documentación detallada por módulo:
+* [Arquitectura y Pros/Contras (`docs/ARCHITECTURE_AND_TRADEOFFS.md`)](./docs/ARCHITECTURE_AND_TRADEOFFS.md) — Cómo funciona cada motor por dentro, pros/contras, colas (RabbitMQ vs Temporal vs Kafka), caché L1/L2 y guía de uso.
 * [Backend (`backend/README.md`)](./backend/README.md) — Arquitectura Java 21, RabbitMQ + DLQ, Caché L1/L2 Valkey, SPI de 6 motores y API REST.
-* [Frontend (`frontend/README.md`)](./frontend/README.md) — 8-Col Explorer, Side-by-Side Race, Ingestion Studio (SSE) y Benchmark Colosseum.
-* [Benchmarks (`benchmarks/README.md`)](./benchmarks/README.md) — Metodología, catálogo Q1–Q9 y cómo reproducir a 2M / 5M / 10M filas.
+* [Frontend (`frontend/README.md`)](./frontend/README.md) — 8-Col Explorer, Side-by-Side Race, Ingestion Studio (SSE) y Benchmark Colosseum (Vista Negocio + Vista Técnica).
+* [Benchmarks (`benchmarks/README.md`)](./benchmarks/README.md) — Metodología, catálogo Q1–Q9, fórmula de puntuación 0–100 y cómo reproducir a 2M / 5M / 10M filas.
 
 ---
 
@@ -124,8 +141,8 @@ Documentación detallada por módulo:
 ### 1. Levantar infraestructura base (PostgreSQL + RabbitMQ + Valkey)
 ```bash
 docker compose --profile app up -d
-# Opcional: añadir ClickHouse o ParadeDB para carreras en vivo en el Explorer
-docker compose --profile clickhouse --profile paradedb up -d
+# Opcional: levantar los 6 motores a la vez para carreras en directo en el Explorer
+docker compose --profile all up -d
 ```
 
 ### 2. Arrancar Backend (Java 21)
@@ -133,6 +150,7 @@ docker compose --profile clickhouse --profile paradedb up -d
 cd backend
 ./mvnw spring-boot:run
 # API disponible en http://localhost:8080
+# (Si el puerto 8080 está ocupado: SERVER_PORT=8081 MOCK_API_BASE_URL=http://localhost:8081 ./mvnw spring-boot:run)
 ```
 
 ### 3. Arrancar Frontend (módulo independiente)
@@ -142,10 +160,11 @@ cd frontend && npm install && npm run dev
 
 # Opción B: contenedor Nginx en producción (http://localhost:3000)
 docker compose --profile ui up -d --build
+# (Si arrancaste el backend en otro puerto, ej. 8081: BACKEND_PORT=8081 docker compose --profile ui up -d --build)
 ```
 
 ### 4. Reproducir los Benchmarks Completos (6 motores aislados)
 ```bash
-# 2 millones de filas (por defecto) o 5 / 10 millones
-./scripts/run-benchmarks.sh 2000000
+# 2 millones de filas (rápido) o 5 / 10 millones (definitivo)
+./scripts/run-benchmarks.sh 5000000 colosseum-5m
 ```

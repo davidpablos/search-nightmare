@@ -35,6 +35,26 @@ Para garantizar una comparativa justa y reproducible (sin sesgos ni "vecinos rui
 
 ---
 
+## Fórmula del Cuadro de Mando Ejecutivo (0–100)
+
+Tanto el gráfico [04-executive-scorecard.svg](./charts/04-executive-scorecard.svg) como el Radar de la **Vista Negocio** en el frontend calculan cada dimensión mediante normalización logarítmica inversa frente al mejor y peor motor del run (escala `15–100`, o `0` si la operación no está soportada):
+
+| Dimensión | Métrica base | Peso |
+| :--- | :--- | :---: |
+| **Filtro 8 Cols** | Latencia Warm p50 de **Q4** (las 8 columnas filtradas simultáneamente) | **25%** |
+| **Ahorro Disco** | Tamaño total en disco (`data + indexes` en MB) | **22%** |
+| **Analítica CPC/Vol** | Latencia **Cold** de **Q8** (`COUNT`, `AVG(cpc)`, `SUM(vol)` — en frío para no premiar falsamente cachés de query repetida) | **20%** |
+| **Carga Rápida** | Tiempo total hasta estar listo (`loadTimeMs + indexBuildTimeMs`) | **20%** |
+| **Eficiencia RAM** | Pico de RAM del contenedor (`docker stats` / `VmRSS`) | **13%** |
+
+## Evolución Observada al Escalar (2M → 5M filas)
+
+Ambos runs están guardados en `benchmarks/results/` (`colosseum-2m.json` y `colosseum-5m.json`):
+* **A 2M filas:** **PostgreSQL + ParadeDB (80/100)** superaba ligeramente a **ClickHouse (78/100)**.
+* **A 5M filas:** **ClickHouse (81/100)** adelanta al #1 global al mantener 265,7 MB en disco y 12,7 s de carga+índices, mientras **ParadeDB (78/100)** mantiene el liderazgo absoluto en latencia interactiva (27–47 ms en Q2/Q4 y 25 ms en `COUNT(*)`) y **Meilisearch** escala hasta 19,22 GB en disco y 339 s de indexación.
+
+---
+
 ## Cómo reproducir o escalar a 5M / 10M filas
 
 Desde la raíz del repositorio:
