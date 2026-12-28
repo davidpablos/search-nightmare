@@ -1,46 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="Coste de Almacenamiento: Espacio en Disco Real vs. Proyección a 20M de filas">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445" role="img" aria-label="Coste de Almacenamiento: Espacio en Disco Real vs. Proyección a 20M filas">
   <defs>
     <style>
       .bg { fill: #0f172a; }
-      .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
       .title { font: 700 20px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #f8fafc; }
       .subtitle { font: 400 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #94a3b8; }
       .label { font: 600 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #e2e8f0; }
-      .val { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: #f8fafc; }
+      .val { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; }
       .muted { font: 400 11px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #94a3b8; }
-      .zone { font: 600 10px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-      .grid { stroke: #334155; stroke-dasharray: 3 4; stroke-width: 1; }
+      .axis { font: 600 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: #94a3b8; }
     </style>
   </defs>
-  <rect class="bg" x="0" y="0" width="920" height="420" rx="14"/>
-  <text class="title" x="32" y="42">Coste de Almacenamiento: Espacio en Disco Real vs. Proyección a 20M de filas</text>
-  <text class="subtitle" x="32" y="64">Partiendo del mismo archivo CSV de 813 MB (2 millones de filas). Impacto directo en costes de nube y copias de seguridad.</text>
+  <rect class="bg" x="0" y="0" width="960" height="445" rx="14"/>
+  <text class="title" x="32" y="40">Coste de Almacenamiento: Espacio en Disco Real vs. Proyección a 20M filas</text>
+  <text class="subtitle" x="32" y="62">Partiendo del mismo archivo CSV de 813 MB (2 millones de filas). Impacto directo en costes cloud y backups.</text>
 
-  <line x1="278.4" y1="90" x2="278.4" y2="370" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.2"/>
-  <text class="zone" x="283.4" y="86" fill="#cbd5e1">CSV sin comprimir: 813 MB</text>
-  <text class="label" x="211" y="123" text-anchor="end">DuckDB + Parquet</text>
-  <rect x="225" y="107" width="8.0" height="24" rx="5" fill="#06b6d4"/>
-  <text class="val" x="243.0" y="119">90.4 MB</text>
-  <text class="muted" x="243.0" y="133">≈ 0.9 GB en 20M filas</text>
-  <text class="label" x="211" y="169" text-anchor="end">ClickHouse</text>
-  <rect x="225" y="153" width="8.0" height="24" rx="5" fill="#f59e0b"/>
-  <text class="val" x="243.0" y="165">107.1 MB</text>
-  <text class="muted" x="243.0" y="179">≈ 1.0 GB en 20M filas</text>
-  <text class="label" x="211" y="215" text-anchor="end">PostgreSQL + ParadeDB</text>
-  <rect x="225" y="199" width="81.4" height="24" rx="5" fill="#8b5cf6"/>
-  <text class="val" x="316.4" y="211">1.21 GB</text>
-  <text class="muted" x="316.4" y="225">≈ 12.1 GB en 20M filas</text>
-  <text class="label" x="211" y="261" text-anchor="end">OpenSearch 2.18</text>
-  <rect x="225" y="245" width="98.6" height="24" rx="5" fill="#10b981"/>
-  <text class="val" x="333.6" y="257">1.47 GB</text>
-  <text class="muted" x="333.6" y="271">≈ 14.7 GB en 20M filas</text>
-  <text class="label" x="211" y="307" text-anchor="end">PostgreSQL 17 (pg_trgm)</text>
-  <rect x="225" y="291" width="149.8" height="24" rx="5" fill="#3b82f6"/>
-  <text class="val" x="384.8" y="303">2.23 GB</text>
-  <text class="muted" x="384.8" y="317">≈ 22.3 GB en 20M filas</text>
-  <text class="label" x="211" y="353" text-anchor="end">Meilisearch 1.12</text>
-  <rect x="225" y="337" width="500.0" height="24" rx="5" fill="#ec4899"/>
-  <text class="val" x="735.0" y="349">7.43 GB</text>
-  <text class="muted" x="735.0" y="363">≈ 74.3 GB en 20M filas</text>
-  <text class="muted" x="32" y="404">ClickHouse (107 MB) y DuckDB (90 MB) comprimen ~8-9x el CSV; Meilisearch (7,61 GB) multiplica por 9,4x el tamaño original.</text>
+  <line x1="230" y1="104" x2="230" y2="398" stroke="#334155" stroke-width="1"/>
+  <line x1="285.6" y1="104" x2="285.6" y2="398" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.2" opacity="0.55"/>
+  <rect x="279.6" y="82" width="166" height="18" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+  <text class="axis" x="287.6" y="95" style="fill:#cbd5e1">CSV original: 813 MB</text>
+  <text class="label" x="214" y="136" text-anchor="end">DuckDB + Parquet</text>
+  <rect x="230" y="119" width="8.0" height="24" rx="5" fill="#06b6d4"/>
+  <rect x="244.0" y="116" width="150" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
+  <text class="val" x="248.0" y="131" style="fill:#f8fafc">90.4 MB</text>
+  <text class="muted" x="248.0" y="145">≈ 0.9 GB en 20M filas</text>
+  <text class="label" x="214" y="184" text-anchor="end">ClickHouse</text>
+  <rect x="230" y="167" width="8.0" height="24" rx="5" fill="#f59e0b"/>
+  <rect x="244.0" y="164" width="150" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
+  <text class="val" x="248.0" y="179" style="fill:#f8fafc">107.1 MB</text>
+  <text class="muted" x="248.0" y="193">≈ 1.0 GB en 20M filas</text>
+  <text class="label" x="214" y="232" text-anchor="end">PostgreSQL + ParadeDB</text>
+  <rect x="230" y="215" width="84.7" height="24" rx="5" fill="#8b5cf6"/>
+  <rect x="320.7" y="212" width="150" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
+  <text class="val" x="324.7" y="227" style="fill:#f8fafc">1.21 GB</text>
+  <text class="muted" x="324.7" y="241">≈ 12.1 GB en 20M filas</text>
+  <text class="label" x="214" y="280" text-anchor="end">OpenSearch 2.18</text>
+  <rect x="230" y="263" width="102.6" height="24" rx="5" fill="#10b981"/>
+  <rect x="338.6" y="260" width="150" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
+  <text class="val" x="342.6" y="275" style="fill:#f8fafc">1.47 GB</text>
+  <text class="muted" x="342.6" y="289">≈ 14.7 GB en 20M filas</text>
+  <text class="label" x="214" y="328" text-anchor="end">PostgreSQL 17 (pg_trgm)</text>
+  <rect x="230" y="311" width="155.8" height="24" rx="5" fill="#3b82f6"/>
+  <rect x="391.8" y="308" width="150" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
+  <text class="val" x="395.8" y="323" style="fill:#f8fafc">2.23 GB</text>
+  <text class="muted" x="395.8" y="337">≈ 22.3 GB en 20M filas</text>
+  <text class="label" x="214" y="376" text-anchor="end">Meilisearch 1.12</text>
+  <rect x="230" y="359" width="520.0" height="24" rx="5" fill="#ec4899"/>
+  <rect x="756.0" y="356" width="150" height="32" rx="4" fill="#0f172a" opacity="0.92"/>
+  <text class="val" x="760.0" y="371" style="fill:#f8fafc">7.43 GB</text>
+  <text class="muted" x="760.0" y="385">≈ 74.3 GB en 20M filas</text>
+  <text class="muted" x="32" y="427">DuckDB + Parquet (90.4 MB) y ClickHouse (107.1 MB) comprimen ~8–9x el CSV; Meilisearch 1.12 (7.43 GB) ocupa 84x más.</text>
 </svg>

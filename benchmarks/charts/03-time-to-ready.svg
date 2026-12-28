@@ -1,53 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="¿Cuánto tarda un nuevo estudio de 2M de keywords en estar disponible?">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 455" width="960" height="455" role="img" aria-label="¿Cuánto tarda un estudio de 2M de keywords en estar listo?">
   <defs>
     <style>
       .bg { fill: #0f172a; }
-      .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
       .title { font: 700 20px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #f8fafc; }
       .subtitle { font: 400 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #94a3b8; }
       .label { font: 600 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #e2e8f0; }
-      .val { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: #f8fafc; }
+      .val { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; }
       .muted { font: 400 11px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #94a3b8; }
-      .zone { font: 600 10px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-      .grid { stroke: #334155; stroke-dasharray: 3 4; stroke-width: 1; }
+      .axis { font: 600 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: #94a3b8; }
     </style>
   </defs>
-  <rect class="bg" x="0" y="0" width="920" height="420" rx="14"/>
-  <text class="title" x="32" y="42">¿Cuánto tarda un nuevo estudio de 2M de keywords en estar disponible?</text>
-  <text class="subtitle" x="32" y="64">Tiempo total desde que llegan los datos hasta que el equipo de marketing puede filtrar: Carga Masiva (azul) + Creación de Índices (ámbar).</text>
+  <rect class="bg" x="0" y="0" width="960" height="455" rx="14"/>
+  <text class="title" x="32" y="40">¿Cuánto tarda un estudio de 2M de keywords en estar listo?</text>
+  <text class="subtitle" x="32" y="62">Tiempo total desde que llegan los datos hasta que el analista puede filtrar: Carga Masiva + Construcción de Índices.</text>
 
-  <rect x="610" y="28" width="12" height="12" rx="3" fill="#6366f1"/>
-  <text class="muted" x="628" y="38">Carga masiva</text>
-  <rect x="730" y="28" width="12" height="12" rx="3" fill="#f59e0b"/>
-  <text class="muted" x="748" y="38">Construcción de índices</text>
-  <text class="label" x="211" y="123" text-anchor="end">DuckDB + Parquet</text>
-  <rect x="225" y="108" width="10.3" height="22" rx="4" fill="#6366f1"/>
-  <text class="val" x="245.3" y="120">2.1 s</text>
-  <text class="muted" x="245.3" y="133">(2.1s + 0.0s idx)</text>
-  <text class="label" x="211" y="169" text-anchor="end">ClickHouse</text>
-  <rect x="225" y="154" width="11.1" height="22" rx="4" fill="#6366f1"/>
-  <rect x="236.1" y="154" width="45.2" height="22" rx="4" fill="#f59e0b"/>
-  <text class="val" x="291.3" y="166">11.4 s</text>
-  <text class="muted" x="291.3" y="179">(2.2s + 9.2s idx)</text>
-  <text class="label" x="211" y="215" text-anchor="end">PostgreSQL + ParadeDB</text>
-  <rect x="225" y="200" width="28.7" height="22" rx="4" fill="#6366f1"/>
-  <rect x="253.7" y="200" width="52.1" height="22" rx="4" fill="#f59e0b"/>
-  <text class="val" x="315.8" y="212">16.4 s</text>
-  <text class="muted" x="315.8" y="225">(5.8s + 10.6s idx)</text>
-  <text class="label" x="211" y="261" text-anchor="end">PostgreSQL 17 (pg_trgm)</text>
-  <rect x="225" y="246" width="36.7" height="22" rx="4" fill="#6366f1"/>
-  <rect x="261.7" y="246" width="348.7" height="22" rx="4" fill="#f59e0b"/>
-  <text class="val" x="620.3" y="258">78.2 s</text>
-  <text class="muted" x="620.3" y="271">(7.4s + 70.7s idx)</text>
-  <text class="label" x="211" y="307" text-anchor="end">OpenSearch 2.18</text>
-  <rect x="225" y="292" width="462.3" height="22" rx="4" fill="#6366f1"/>
-  <rect x="687.3" y="292" width="7.9" height="22" rx="4" fill="#f59e0b"/>
-  <text class="val" x="705.2" y="304">95.4 s</text>
-  <text class="muted" x="705.2" y="317">(93.8s + 1.6s idx)</text>
-  <text class="label" x="211" y="353" text-anchor="end">Meilisearch 1.12</text>
-  <rect x="225" y="338" width="82.2" height="22" rx="4" fill="#6366f1"/>
-  <rect x="307.2" y="338" width="447.8" height="22" rx="4" fill="#f59e0b"/>
-  <text class="val" x="765.0" y="350">107.5 s</text>
-  <text class="muted" x="765.0" y="363">(16.7s + 90.9s idx)</text>
-  <text class="muted" x="32" y="404">ParadeDB construye su índice BM25 en 10,6 s (6,7x más rápido que 8 índices GIN en PostgreSQL clásico).</text>
+  <rect x="32" y="78" width="14" height="12" rx="3" fill="#6366f1"/>
+  <text class="muted" x="52" y="88" style="fill:#cbd5e1">Carga masiva (Bulk Load)</text>
+  <rect x="230" y="78" width="14" height="12" rx="3" fill="#f59e0b"/>
+  <text class="muted" x="250" y="88" style="fill:#cbd5e1">Construcción / materialización de índices</text>
+  <line x1="230" y1="114" x2="230" y2="406" stroke="#334155" stroke-width="1"/>
+  <text class="label" x="214" y="144" text-anchor="end">DuckDB + Parquet</text>
+  <rect x="230" y="128" width="10.8" height="22" rx="4" fill="#6366f1"/>
+  <text class="val" x="250.8" y="140" style="fill:#f8fafc">2.1 s</text>
+  <text class="muted" x="250.8" y="154">(2.1s carga + 0.0s idx)</text>
+  <text class="label" x="214" y="192" text-anchor="end">ClickHouse</text>
+  <rect x="230" y="176" width="11.6" height="22" rx="4" fill="#6366f1"/>
+  <rect x="241.6" y="176" width="47.3" height="22" rx="4" fill="#f59e0b"/>
+  <text class="val" x="298.9" y="188" style="fill:#f8fafc">11.4 s</text>
+  <text class="muted" x="298.9" y="202">(2.2s carga + 9.2s idx)</text>
+  <text class="label" x="214" y="240" text-anchor="end">PostgreSQL + ParadeDB</text>
+  <rect x="230" y="224" width="30.1" height="22" rx="4" fill="#6366f1"/>
+  <rect x="260.1" y="224" width="54.6" height="22" rx="4" fill="#f59e0b"/>
+  <text class="val" x="324.7" y="236" style="fill:#f8fafc">16.4 s</text>
+  <text class="muted" x="324.7" y="250">(5.8s carga + 10.6s idx)</text>
+  <text class="label" x="214" y="288" text-anchor="end">PostgreSQL 17 (pg_trgm)</text>
+  <rect x="230" y="272" width="38.4" height="22" rx="4" fill="#6366f1"/>
+  <rect x="268.4" y="272" width="365.1" height="22" rx="4" fill="#f59e0b"/>
+  <text class="val" x="643.5" y="284" style="fill:#f8fafc">78.2 s</text>
+  <text class="muted" x="643.5" y="298">(7.4s carga + 70.7s idx)</text>
+  <text class="label" x="214" y="336" text-anchor="end">OpenSearch 2.18</text>
+  <rect x="230" y="320" width="484.1" height="22" rx="4" fill="#6366f1"/>
+  <rect x="714.1" y="320" width="8.2" height="22" rx="4" fill="#f59e0b"/>
+  <text class="val" x="732.3" y="332" style="fill:#f8fafc">95.4 s</text>
+  <text class="muted" x="732.3" y="346">(93.8s carga + 1.6s idx)</text>
+  <text class="label" x="214" y="384" text-anchor="end">Meilisearch 1.12</text>
+  <rect x="230" y="368" width="86.1" height="22" rx="4" fill="#6366f1"/>
+  <rect x="316.1" y="368" width="468.9" height="22" rx="4" fill="#f59e0b"/>
+  <text class="val" x="795.0" y="380" style="fill:#f8fafc">107.5 s</text>
+  <text class="muted" x="795.0" y="394">(16.7s carga + 90.9s idx)</text>
+  <text class="muted" x="32" y="437">ParadeDB construye su índice BM25 en 10,6 s (6,7x más rápido que crear 8 índices GIN en PostgreSQL clásico).</text>
 </svg>
