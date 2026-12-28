@@ -45,13 +45,13 @@ See full cold/warm p95 latency breakdowns and exact match count verification in 
 
 ### Executive Visual Summary (Stakeholder-Ready)
 
-![Executive Scorecard](./benchmarks/charts/04-executive-scorecard.svg)
+![Executive Scorecard](./benchmarks/charts/04-executive-scorecard.svg?v=2)
 
-![Analyst Wait Time](./benchmarks/charts/01-analyst-wait-time.svg)
+![Analyst Wait Time](./benchmarks/charts/01-analyst-wait-time.svg?v=2)
 
-![Storage Cost and 50M Scale Projection](./benchmarks/charts/02-storage-cost-scale.svg)
+![Storage Cost and 50M Scale Projection](./benchmarks/charts/02-storage-cost-scale.svg?v=2)
 
-![Time to Data Ready](./benchmarks/charts/03-time-to-ready.svg)
+![Time to Data Ready](./benchmarks/charts/03-time-to-ready.svg?v=2)
 
 ### 1. Bulk Ingestion, Indexing, Disk Footprint & Peak RAM (5M Rows)
 
@@ -86,7 +86,7 @@ See full cold/warm p95 latency breakdowns and exact match count verification in 
 ## Engineering Takeaways (Scaling from 2M → 5M Rows)
 
 1. **ClickHouse (#1 overall at 5M rows — 81/100):**
-   * Moving from 2M to 5M rows pushes ClickHouse into the #1 overall spot thanks to unmatched scaling efficiency: **5 million rows compress down to just 265.7 MB on disk** (**20x smaller than Postgres `pg_trgm` and 74x smaller than Meilisearch**), load + 8 skipping indexes finish in **12.7 s** (922k rows/s), and cold analytics run in **110 ms**. The clear choice when datasets grow toward 20M–500M+ rows.
+   * Moving from 2M to 5M rows pushes ClickHouse into the #1 overall spot thanks to unmatched scaling efficiency: **5 million rows compress down to just 265.7 MB on disk** (**20x smaller than Postgres `pg_trgm` and 74x smaller than Meilisearch**), load + 8 skipping indexes finish in **12.7 s** (922k rows/s), and cold analytics run in **114.5 ms** (**110.0 ms** warm). The clear choice when datasets grow toward 20M–500M+ rows.
 2. **PostgreSQL + ParadeDB (#2 overall — 78/100, undisputed king of interactive query speed):**
    * If you want to stay on a **single PostgreSQL database over standard JDBC**, ParadeDB delivers jaw-dropping numbers at 5M rows: **27.5 ms** on Q2 (10x faster than `pg_trgm`), **47.0 ms** filtering **all 8 columns simultaneously**, **25.2 ms** exact `COUNT(*)` (21x faster than `pg_trgm`), with **4.9x faster indexing** (35.7 s vs 174 s) and a **3.9x smaller index** (790 MB vs 3.07 GB).
 3. **Vanilla PostgreSQL 17 (`pg_trgm` GIN):**

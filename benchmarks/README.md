@@ -41,11 +41,11 @@ Both [04-executive-scorecard.svg](./charts/04-executive-scorecard.svg) and the f
 
 | Dimension | Underlying Metric | Weight |
 | :--- | :--- | :---: |
-| **8-Col Filter Speed** | Warm p50 latency of **Q4** (all 8 text columns simultaneously) | **25%** |
-| **Disk Efficiency** | Total disk footprint (`data + indexes` in MB) | **22%** |
-| **Analytics (CPC/Vol)** | **Cold** latency of **Q8** (`COUNT`, `AVG`, `SUM` — measured cold to avoid rewarding repeated-query caches) | **20%** |
-| **Time to Ready** | Total ready time (`loadTimeMs + indexBuildTimeMs`) | **20%** |
-| **RAM Efficiency** | Peak container RAM (`docker stats` / `VmRSS`) | **13%** |
+| **8-Col Wait** | Warm p50 latency of **Q4** (all 8 text columns simultaneously) | **25%** |
+| **Disk Savings** | Total disk footprint (`data + indexes` in MB) | **22%** |
+| **Analytics** | **Cold** latency of **Q8** (`COUNT`, `AVG`, `SUM` — measured cold to avoid rewarding repeated-query caches) | **20%** |
+| **Fast Ready** | Total ready time (`loadTimeMs + indexBuildTimeMs`) | **20%** |
+| **RAM Eff.** | Peak container RAM (`docker stats` / `VmRSS`) | **13%** |
 
 ## Observed Scaling Shift (2M → 5M Rows)
 
