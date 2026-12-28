@@ -82,9 +82,15 @@ for engine in $ENGINES; do
 done
 
 echo ""
+if command -v python3 >/dev/null 2>&1; then
+  echo "Generating executive SVG charts..."
+  python3 "$ROOT_DIR/scripts/generate_charts.py"
+fi
+
 echo "======================================================================"
 echo "  BENCHMARK COMPLETE!"
 echo "  JSON:   $ROOT_DIR/benchmarks/results/${RUN_ID}.json"
 echo "  Latest: $ROOT_DIR/benchmarks/results/latest.json"
 echo "  Report: $ROOT_DIR/benchmarks/BENCHMARK_REPORT.md"
+echo "  Charts: $ROOT_DIR/benchmarks/charts/"
 echo "======================================================================"

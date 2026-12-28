@@ -51,5 +51,10 @@ ENGINES="postgres clickhouse duckdb" ./scripts/run-benchmarks.sh 5000000 pg-vs-c
 ```
 
 Los resultados se guardan automáticamente en:
-* `benchmarks/results/<runId>.json` y `benchmarks/results/latest.json` (consumidos automáticamente por la pestaña **Benchmark Colosseum** del frontend).
+* `benchmarks/results/<runId>.json` y `benchmarks/results/latest.json` (consumidos automáticamente por la pestaña **Benchmark Colosseum** del frontend, incluyendo su **Vista Ejecutiva / Negocio** con gráfico Radar y simulador de escala).
 * [benchmarks/BENCHMARK_REPORT.md](./BENCHMARK_REPORT.md) (tablas completas en Markdown).
+* `benchmarks/charts/*.svg` — 4 gráficas vectoriales ejecutivas regeneradas automáticamente con `python3 scripts/generate_charts.py`:
+  * [04-executive-scorecard.svg](./charts/04-executive-scorecard.svg) — Puntuación global ponderada 0–100 tipo semáforo.
+  * [01-analyst-wait-time.svg](./charts/01-analyst-wait-time.svg) — Tiempo de espera real del analista con zonas de percepción UX (`<100 ms` instantáneo).
+  * [02-storage-cost-scale.svg](./charts/02-storage-cost-scale.svg) — Espacio en disco real + proyección a 20M de filas.
+  * [03-time-to-ready.svg](./charts/03-time-to-ready.svg) — Tiempo desde llegada de datos hasta disponibilidad para el equipo.

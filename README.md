@@ -41,6 +41,16 @@ Ejecutado en contenedores Docker **aislados de uno en uno** con límites idénti
 
 Ver informe completo con cold/warm p95 y verificación exacta de conteos en [`benchmarks/BENCHMARK_REPORT.md`](./benchmarks/BENCHMARK_REPORT.md).
 
+### Resumen Visual (Listo para Negocio y Dirección)
+
+![Cuadro de Mando Ejecutivo](./benchmarks/charts/04-executive-scorecard.svg)
+
+![Tiempo de Espera del Analista](./benchmarks/charts/01-analyst-wait-time.svg)
+
+![Coste de Almacenamiento y Proyección](./benchmarks/charts/02-storage-cost-scale.svg)
+
+![Tiempo hasta Datos Listos](./benchmarks/charts/03-time-to-ready.svg)
+
 ### 1. Ingesta Masiva, Indexado, Disco y Memoria
 
 | Motor | Arquitectura | Carga Bulk | Throughput | Index Build | Total Ready | Disco Total | Pico RAM |

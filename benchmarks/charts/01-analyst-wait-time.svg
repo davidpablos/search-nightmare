@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-label="¿Cuánto espera un analista al filtrar 2 millones de filas?">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+      .title { font: 700 20px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .label { font: 600 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #e2e8f0; }
+      .val { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: #f8fafc; }
+      .muted { font: 400 11px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .zone { font: 600 10px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .grid { stroke: #334155; stroke-dasharray: 3 4; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="920" height="440" rx="14"/>
+  <text class="title" x="32" y="42">¿Cuánto espera un analista al filtrar 2 millones de filas?</text>
+  <text class="subtitle" x="32" y="64">Comparativa de tiempo de respuesta percibido: filtro diario (3 columnas) vs. filtro extremo (las 8 columnas a la vez). Menor es mejor.</text>
+
+  <rect x="225" y="94" width="58.5" height="286" fill="#10b981" opacity="0.08"/>
+  <rect x="283.5" y="94" width="117.0" height="286" fill="#f59e0b" opacity="0.06"/>
+  <line x1="283.5" y1="94" x2="283.5" y2="382" stroke="#10b981" stroke-dasharray="4 3" stroke-width="1.2"/>
+  <line x1="400.5" y1="94" x2="400.5" y2="382" stroke="#f59e0b" stroke-dasharray="4 3" stroke-width="1.2"/>
+  <text class="zone" x="229" y="88" fill="#34d399">&lt;100 ms: Instantáneo</text>
+  <text class="zone" x="289.5" y="88" fill="#fbbf24">100–300 ms: Fluido</text>
+  <text class="zone" x="406.5" y="88" fill="#fb7185">&gt;300 ms: Se nota espera</text>
+  <text class="label" x="211" y="128" text-anchor="end">PostgreSQL + ParadeDB</text>
+  <rect x="225" y="112" width="21.7" height="15" rx="4" fill="#8b5cf6"/>
+  <text class="val" x="254.7" y="124">37.2 ms (8 cols)</text>
+  <rect x="225" y="130" width="13.2" height="11" rx="3" fill="#8b5cf6" opacity="0.45"/>
+  <text class="muted" x="246.2" y="139">22.6 ms (3 cols)</text>
+  <text class="label" x="211" y="174" text-anchor="end">OpenSearch 2.18</text>
+  <rect x="225" y="158" width="25.0" height="15" rx="4" fill="#10b981"/>
+  <text class="val" x="258.0" y="170">42.8 ms (8 cols)</text>
+  <rect x="225" y="176" width="531.0" height="11" rx="3" fill="#10b981" opacity="0.45"/>
+  <text class="muted" x="764.0" y="185">907.6 ms (3 cols)</text>
+  <text class="label" x="211" y="220" text-anchor="end">Meilisearch 1.12</text>
+  <rect x="225" y="204" width="57.2" height="15" rx="4" fill="#ec4899"/>
+  <text class="val" x="290.2" y="216">97.9 ms (8 cols)</text>
+  <rect x="225" y="222" width="37.4" height="11" rx="3" fill="#ec4899" opacity="0.45"/>
+  <text class="muted" x="270.4" y="231">64.0 ms (3 cols)</text>
+  <text class="label" x="211" y="266" text-anchor="end">ClickHouse</text>
+  <rect x="225" y="250" width="62.6" height="15" rx="4" fill="#f59e0b"/>
+  <text class="val" x="295.6" y="262">107.0 ms (8 cols)</text>
+  <rect x="225" y="268" width="59.2" height="11" rx="3" fill="#f59e0b" opacity="0.45"/>
+  <text class="muted" x="292.2" y="277">101.2 ms (3 cols)</text>
+  <text class="label" x="211" y="312" text-anchor="end">PostgreSQL 17 (pg_trgm)</text>
+  <rect x="225" y="296" width="86.3" height="15" rx="4" fill="#3b82f6"/>
+  <text class="val" x="319.3" y="308">147.5 ms (8 cols)</text>
+  <rect x="225" y="314" width="66.5" height="11" rx="3" fill="#3b82f6" opacity="0.45"/>
+  <text class="muted" x="299.5" y="323">113.6 ms (3 cols)</text>
+  <text class="label" x="211" y="358" text-anchor="end">DuckDB + Parquet</text>
+  <rect x="225" y="342" width="169.0" height="15" rx="4" fill="#06b6d4"/>
+  <text class="val" x="402.0" y="354">288.9 ms (8 cols)</text>
+  <rect x="225" y="360" width="151.0" height="11" rx="3" fill="#06b6d4" opacity="0.45"/>
+  <text class="muted" x="384.0" y="369">258.2 ms (3 cols)</text>
+  <text class="muted" x="32" y="422">Fuente: Search Nightmare Colosseum · 2,000,000 filas · contenedores aislados 6 GB RAM / 8 CPUs · Warm p50</text>
+</svg>

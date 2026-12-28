@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-label="Cuadro de Mando Ejecutivo — Puntuación Global por Motor (0–100)">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .card { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+      .title { font: 700 20px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .label { font: 600 13px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #e2e8f0; }
+      .val { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: #f8fafc; }
+      .muted { font: 400 11px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .zone { font: 600 10px 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .grid { stroke: #334155; stroke-dasharray: 3 4; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="920" height="440" rx="14"/>
+  <text class="title" x="32" y="42">Cuadro de Mando Ejecutivo — Puntuación Global por Motor (0–100)</text>
+  <text class="subtitle" x="32" y="64">Evaluación ponderada para negocio: Filtrado 8 Cols (25%), Analítica CPC/Vol (20%), Ahorro Disco (22%), Carga Rápida (20%), RAM (13%).</text>
+
+  <text class="muted" x="32" y="104" text-anchor="start" font-weight="700">Motor</text>
+  <text class="muted" x="265" y="104" text-anchor="middle" font-weight="700">Global</text>
+  <text class="muted" x="365" y="104" text-anchor="middle" font-weight="700">Filtro 8 Cols</text>
+  <text class="muted" x="475" y="104" text-anchor="middle" font-weight="700">Analítica</text>
+  <text class="muted" x="585" y="104" text-anchor="middle" font-weight="700">Carga Rápida</text>
+  <text class="muted" x="695" y="104" text-anchor="middle" font-weight="700">Ahorro Disco</text>
+  <text class="muted" x="805" y="104" text-anchor="middle" font-weight="700">Eficiencia RAM</text>
+  <line x1="32" y1="114" x2="888" y2="114" stroke="#334155" stroke-width="1"/>
+  <rect x="28" y="122" width="864" height="38" rx="8" fill="#1e293b" opacity="0.85"/>
+  <circle cx="44" cy="141" r="5" fill="#8b5cf6"/>
+  <text class="label" x="58" y="145">#1 PostgreSQL + ParadeDB</text>
+  <rect x="233" y="129" width="64" height="24" rx="12" fill="#064e3b" stroke="#6ee7b7" stroke-opacity="0.4"/>
+  <text class="val" x="265" y="145" text-anchor="middle" fill="#6ee7b7">80/100</text>
+  <rect x="339" y="130" width="52" height="22" rx="6" fill="#064e3b"/>
+  <text class="val" x="365" y="145" text-anchor="middle" fill="#6ee7b7">100</text>
+  <rect x="449" y="130" width="52" height="22" rx="6" fill="#064e3b"/>
+  <text class="val" x="475" y="145" text-anchor="middle" fill="#6ee7b7">95</text>
+  <rect x="559" y="130" width="52" height="22" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="585" y="145" text-anchor="middle" fill="#7dd3fc">58</text>
+  <rect x="669" y="130" width="52" height="22" rx="6" fill="#451a03"/>
+  <text class="val" x="695" y="145" text-anchor="middle" fill="#fcd34d">53</text>
+  <rect x="779" y="130" width="52" height="22" rx="6" fill="#064e3b"/>
+  <text class="val" x="805" y="145" text-anchor="middle" fill="#6ee7b7">100</text>
+  <rect x="28" y="170" width="864" height="38" rx="8" fill="#1e293b" opacity="0.45"/>
+  <circle cx="44" cy="189" r="5" fill="#f59e0b"/>
+  <text class="label" x="58" y="193">#2 ClickHouse</text>
+  <rect x="233" y="177" width="64" height="24" rx="12" fill="#1e3a5f" stroke="#7dd3fc" stroke-opacity="0.4"/>
+  <text class="val" x="265" y="193" text-anchor="middle" fill="#7dd3fc">78/100</text>
+  <rect x="339" y="178" width="52" height="22" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="365" y="193" text-anchor="middle" fill="#7dd3fc">59</text>
+  <rect x="449" y="178" width="52" height="22" rx="6" fill="#064e3b"/>
+  <text class="val" x="475" y="193" text-anchor="middle" fill="#6ee7b7">100</text>
+  <rect x="559" y="178" width="52" height="22" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="585" y="193" text-anchor="middle" fill="#7dd3fc">65</text>
+  <rect x="669" y="178" width="52" height="22" rx="6" fill="#064e3b"/>
+  <text class="val" x="695" y="193" text-anchor="middle" fill="#6ee7b7">97</text>
+  <rect x="779" y="178" width="52" height="22" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="805" y="193" text-anchor="middle" fill="#7dd3fc">67</text>
+  <rect x="28" y="218" width="864" height="38" rx="8" fill="#1e293b" opacity="0.45"/>
+  <circle cx="44" cy="237" r="5" fill="#06b6d4"/>
+  <text class="label" x="58" y="241">#3 DuckDB + Parquet</text>
+  <rect x="233" y="225" width="64" height="24" rx="12" fill="#1e3a5f" stroke="#7dd3fc" stroke-opacity="0.4"/>
+  <text class="val" x="265" y="241" text-anchor="middle" fill="#7dd3fc">67/100</text>
+  <rect x="339" y="226" width="52" height="22" rx="6" fill="#4c0519"/>
+  <text class="val" x="365" y="241" text-anchor="middle" fill="#fda4af">20</text>
+  <rect x="449" y="226" width="52" height="22" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="475" y="241" text-anchor="middle" fill="#7dd3fc">79</text>
+  <rect x="559" y="226" width="52" height="22" rx="6" fill="#064e3b"/>
+  <text class="val" x="585" y="241" text-anchor="middle" fill="#6ee7b7">100</text>
+  <rect x="669" y="226" width="52" height="22" rx="6" fill="#064e3b"/>
+  <text class="val" x="695" y="241" text-anchor="middle" fill="#6ee7b7">100</text>
+  <rect x="779" y="226" width="52" height="22" rx="6" fill="#4c0519"/>
+  <text class="val" x="805" y="241" text-anchor="middle" fill="#fda4af">30</text>
+  <rect x="28" y="266" width="864" height="38" rx="8" fill="#1e293b" opacity="0.45"/>
+  <circle cx="44" cy="285" r="5" fill="#3b82f6"/>
+  <text class="label" x="58" y="289">#4 PostgreSQL 17 (pg_trgm)</text>
+  <rect x="233" y="273" width="64" height="24" rx="12" fill="#451a03" stroke="#fcd34d" stroke-opacity="0.4"/>
+  <text class="val" x="265" y="289" text-anchor="middle" fill="#fcd34d">50/100</text>
+  <rect x="339" y="274" width="52" height="22" rx="6" fill="#451a03"/>
+  <text class="val" x="365" y="289" text-anchor="middle" fill="#fcd34d">46</text>
+  <rect x="449" y="274" width="52" height="22" rx="6" fill="#064e3b"/>
+  <text class="val" x="475" y="289" text-anchor="middle" fill="#6ee7b7">81</text>
+  <rect x="559" y="274" width="52" height="22" rx="6" fill="#4c0519"/>
+  <text class="val" x="585" y="289" text-anchor="middle" fill="#fda4af">26</text>
+  <rect x="669" y="274" width="52" height="22" rx="6" fill="#451a03"/>
+  <text class="val" x="695" y="289" text-anchor="middle" fill="#fcd34d">42</text>
+  <rect x="779" y="274" width="52" height="22" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="805" y="289" text-anchor="middle" fill="#7dd3fc">57</text>
+  <rect x="28" y="314" width="864" height="38" rx="8" fill="#1e293b" opacity="0.45"/>
+  <circle cx="44" cy="333" r="5" fill="#10b981"/>
+  <text class="label" x="58" y="337">#5 OpenSearch 2.18</text>
+  <rect x="233" y="321" width="64" height="24" rx="12" fill="#451a03" stroke="#fcd34d" stroke-opacity="0.4"/>
+  <text class="val" x="265" y="337" text-anchor="middle" fill="#fcd34d">46/100</text>
+  <rect x="339" y="322" width="52" height="22" rx="6" fill="#064e3b"/>
+  <text class="val" x="365" y="337" text-anchor="middle" fill="#6ee7b7">95</text>
+  <rect x="449" y="322" width="52" height="22" rx="6" fill="#4c0519"/>
+  <text class="val" x="475" y="337" text-anchor="middle" fill="#fda4af">20</text>
+  <rect x="559" y="322" width="52" height="22" rx="6" fill="#4c0519"/>
+  <text class="val" x="585" y="337" text-anchor="middle" fill="#fda4af">22</text>
+  <rect x="669" y="322" width="52" height="22" rx="6" fill="#451a03"/>
+  <text class="val" x="695" y="337" text-anchor="middle" fill="#fcd34d">49</text>
+  <rect x="779" y="322" width="52" height="22" rx="6" fill="#4c0519"/>
+  <text class="val" x="805" y="337" text-anchor="middle" fill="#fda4af">20</text>
+  <rect x="28" y="362" width="864" height="38" rx="8" fill="#1e293b" opacity="0.45"/>
+  <circle cx="44" cy="381" r="5" fill="#ec4899"/>
+  <text class="label" x="58" y="385">#6 Meilisearch 1.12</text>
+  <rect x="233" y="369" width="64" height="24" rx="12" fill="#4c0519" stroke="#fda4af" stroke-opacity="0.4"/>
+  <text class="val" x="265" y="385" text-anchor="middle" fill="#fda4af">31/100</text>
+  <rect x="339" y="370" width="52" height="22" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="365" y="385" text-anchor="middle" fill="#7dd3fc">62</text>
+  <rect x="449" y="370" width="52" height="22" rx="6" fill="#450a0a"/>
+  <text class="val" x="475" y="385" text-anchor="middle" fill="#fca5a5">N/A</text>
+  <rect x="559" y="370" width="52" height="22" rx="6" fill="#4c0519"/>
+  <text class="val" x="585" y="385" text-anchor="middle" fill="#fda4af">20</text>
+  <rect x="669" y="370" width="52" height="22" rx="6" fill="#4c0519"/>
+  <text class="val" x="695" y="385" text-anchor="middle" fill="#fda4af">20</text>
+  <rect x="779" y="370" width="52" height="22" rx="6" fill="#1e3a5f"/>
+  <text class="val" x="805" y="385" text-anchor="middle" fill="#7dd3fc">55</text>
+  <text class="muted" x="32" y="424">Verde (≥80): Excelente · Azul (55–79): Bueno · Ámbar (35–54): Aceptable · Rojo (&lt;35 / N/A): Cuello de botella o no soportado</text>
+</svg>
